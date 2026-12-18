@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uttam Cadambi Padmanaban</title>
+<meta name="claude:search" content="Preview of a dark personal website for a fluid dynamics researcher: a live in-browser flow simulation fills the hero behind the name, followed by Experience, Software and Education sections; in Education, clicking a university logo reveals the degree. The PhD panel explains the thesis with real figures and looping animations of experiment data, a RANS model and an optimisation loop, then tabs for four research objectives with key results and paper links, and an Experience section where clicking an employer logo shows the role, dates, a short description and skill tags, a Software section where picking a tool lists where it was used and expands to what was added, a list of publications and conference talks, and a contact section with email, a message form and profile links. Like an academic portfolio or personal homepage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script id="katex-js" src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#05070b; --panel:#0b0f16; --ink:#e9edf2; --muted:#8e98a7; --rule:#1b222c; --accent:#e8b77a; }
+  * { box-sizing:border-box; margin:0; padding:0; min-width:0; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.6 'Inter Tight',system-ui,sans-serif; font-weight:300; overflow-x:clip; }
+  h1,h2,h3,h4 { font-family:'Newsreader',Georgia,serif; font-weight:400; }
+  a { color:inherit; text-underline-offset:3px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- Visitor counts: once the site is on GitHub Pages, sign up at goatcounter.com, then replace YOURCODE below and remove the comment markers.
+<script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+-->
+</head>
+<body>
+
+<style>
+  nav { position:absolute; top:0; left:0; right:0; z-index:5; display:flex; justify-content:space-between; align-items:center; padding:22px 5vw; }
+  nav .me { font-family:'Newsreader',serif; font-size:19px; text-decoration:none; }
+  nav ul { list-style:none; display:flex; gap:clamp(14px,2.4vw,32px); flex-wrap:wrap; justify-content:flex-end; }
+  nav ul a { text-decoration:none; color:#c9d0da; font-size:15px; font-weight:400; }
+  nav ul a:hover { color:#fff; }
+  .hero { position:relative; height:100vh; min-height:520px; max-height:1100px; overflow:hidden; background:#040507; }
+  .hero canvas { position:absolute; top:50%; left:50%; width:max(100%, 177.8vh); aspect-ratio:16/9; transform:translate(-50%,-50%); opacity:0; transition:opacity 1.4s; }
+  .hero canvas.ready { opacity:1; }
+  .hero::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(5,7,11,.85) 0%, rgba(5,7,11,0) 38%); pointer-events:none; }
+  .who { position:absolute; z-index:2; left:5vw; bottom:9vh; right:5vw; }
+  .who h1 { font-size:clamp(38px,6.2vw,92px); line-height:1.02; letter-spacing:-.015em; font-weight:400; }
+  .who p.tag { margin-top:10px; font-family:'Inter Tight',system-ui,sans-serif; font-size:clamp(15px,1.3vw,18px); color:#aab4c0; font-weight:300; }
+  .who p { margin-top:16px; font-family:'Newsreader',Georgia,serif; font-size:clamp(18px,1.8vw,25px); color:#cdd4dd; font-weight:400; }
+</style>
+<header class="hero">
+  <nav aria-label="Main">
+    <a class="me" href="#">U. Cadambi Padmanaban</a>
+    <ul><li><a href="#experience">Experience</a></li><li><a href="#software">Software</a></li><li><a href="#education">Education</a></li><li><a href="#publications">Publications</a></li><li><a href="#contact">Contact</a></li></ul>
+  </nav>
+  <canvas id="live-canvas" aria-label="Live simulation of a vortex wake behind a cylinder, with measurement points"></canvas>
+  <div class="who">
+    <h1>Dr Uttam Cadambi Padmanaban</h1>
+    <p>Research Fellow, University of Southampton</p>
+    <p class="tag">Differentiable physics, adjoint methods and data assimilation for turbulent flows.</p>
+  </div>
+</header>
+
+<style>
+  .exp { max-width:1240px; margin:0 auto; padding:24px 5vw 120px; }
+  .exp > h2 { font-size:clamp(32px,4vw,52px); line-height:1.05; }
+  .exp .logos .vapr img { height:46px; }
+  .exp .logos .ds img { height:44px; }
+  .exp .summary a { color:var(--ink); }
+  .exp .figs { margin-top:40px; }
+  .exp .wide { margin-top:40px; }
+  .exp .wide .card { aspect-ratio:auto; padding:clamp(12px,2vw,24px); }
+  .exp .wide svg { display:block; width:100%; height:auto; }
+  .exp .wide.tall .card img { width:100%; max-width:760px; height:auto; max-height:none; }
+  .exp .logos .word { font-family:'Newsreader',Georgia,serif; font-size:24px; color:var(--ink); line-height:1.1; text-align:left; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; list-style:none; }
+  .tags li { border:1px solid var(--rule); border-radius:99px; padding:4px 12px; font-size:13.5px; color:var(--muted); }
+  .exp .todo, .exp .summary p.todo { color:var(--muted); }
+</style>
+<section class="exp" id="experience">
+  <h2>Experience</h2>
+
+  <div class="logos" role="tablist" aria-label="Employers" id="job-logos">
+    <button type="button" role="tab" id="tab-rf" aria-selected="true" aria-controls="p-rf" data-id="p-rf"><img src="soton_white.png" alt="University of Southampton"></button>
+    <button type="button" role="tab" id="tab-vapr" class="vapr" aria-selected="false" aria-controls="p-vapr" data-id="p-vapr" tabindex="-1"><img src="vaprtech_white.png" alt="VaprTech"></button>
+    <button type="button" role="tab" id="tab-ds" class="ds" aria-selected="false" aria-controls="p-ds" data-id="p-ds" tabindex="-1"><img src="dassault_white.png" alt="Dassault Systèmes"></button>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-rf" aria-labelledby="tab-rf">
+    <div class="top">
+      <div class="deg">
+        <div class="yrs">2026 – present</div>
+        <h3>Research Fellow</h3>
+        <div class="inst">University of Southampton</div>
+      </div>
+      <div class="summary">
+        <p class="big">I work on resolvent analysis. It linearises the Navier–Stokes equations about the mean flow and finds the forcings the flow amplifies most, with the responses they produce. A few of these forcing–response pairs give a reduced-order model of the flow.</p>
+        <p>I also assimilate data into scalar transport problems in urban flows, and process planar particle image velocimetry (PIV) measurements with <a href="https://piv.tools">PIVtools ↗</a>.</p>
+        <ul class="tags"><li>Resolvent analysis</li><li>Reduced-order modelling</li><li>Scalar transport</li><li>Urban flow</li><li>Planar PIV</li></ul>
+      </div>
+    </div>
+    <div class="row two figs">
+      <figure><div class="card"><img src="city_model_planes.jpg" alt="3D model of the Southampton city printed for the water channel, with seven green PIV planes standing across it and the tall-building plane marked" loading="lazy"></div><figcaption><b>City model and the seven PIV planes</b><span>RANS (k-ω SST) of the printed city in a water channel, 3 million cells, against PIV on seven planes.</span></figcaption></figure>
+      <figure><div class="card"><img src="city_piv_cfd.jpg" alt="Mean streamwise velocity on the tall-building plane: PIV above, fine-mesh RANS below, with the buildings in grey" loading="lazy"></div><figcaption><b>Tall-building plane: PIV and CFD</b><span>Mean streamwise velocity, PIV (top) against the fine mesh (bottom).</span></figcaption></figure>
+    </div>
+    <figure class="wide"><div class="card"><img src="airfoil_modes.png" alt="Leading mode around an airfoil: streamwise u′ on the left, vertical v′ on the right, alternating red and blue structures starting at the trailing edge and running down the wake" loading="lazy" style="width:100%;height:auto;max-height:none"></div><figcaption><b>Resolvent analysis: leading mode (FELiCS), St = 0.70</b><span>u′ (left) and v′ (right) about the airfoil's mean flow.</span></figcaption></figure>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-vapr" aria-labelledby="tab-vapr" hidden>
+    <div class="top">
+      <div class="deg">
+        <div class="yrs">Oct 2026 – present</div>
+        <h3>Technical Product Developer</h3>
+        <div class="inst">VaprTech, London</div>
+      </div>
+      <div class="summary">
+        <p class="big">I build data-driven solutions for more efficient data-centre cooling.</p>
+        <p><a href="https://www.vaprtech.co.uk">VaprTech ↗</a>: “Cooling that anticipates compute, instead of chasing the heat.” “We study how heat moves inside a room, where it builds up and where it escapes.”</p>
+        <p>I also run validation experiments in live data halls, measuring temperature and airflow to test the models against the real room.</p>
+        <ul class="tags"><li>Data-centre cooling</li><li>Data-driven modelling</li><li>CFD</li><li>Temperature and flow measurement</li></ul>
+      </div>
+    </div>
+    <figure class="wide"><div class="card"><svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sense, map, control loop. Sense: simulation guides sensor placement. Map: live temperatures and server load forecasts build a digital twin; the forecast step builds a reduced model of the flow. Control: optimisation balances component usage. Sense and map are marked as my contribution." font-family="Inter Tight, system-ui, sans-serif">
+  <defs><marker id="smc-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+  <rect x="20" y="20" width="600" height="190" rx="12" fill="#fdf3e7" stroke="#e8b77a" stroke-width="2"/>
+  <text x="38" y="46" font-size="14" fill="#9a6a2e">My contribution</text>
+  <rect x="40" y="62" width="250" height="130" rx="10" fill="#ffffff" stroke="#1a1a1a" stroke-width="2"/>
+  <text x="60" y="96" font-size="24" fill="#1a1a1a" font-family="Newsreader, Georgia, serif">Sense</text>
+  <text x="60" y="126" font-size="14.5" fill="#495961">Simulation guides sensor</text>
+  <text x="60" y="148" font-size="14.5" fill="#495961">placement</text>
+  <path d="M298,127 L342,127" stroke="#1a1a1a" stroke-width="2.5" marker-end="url(#smc-ah)"/>
+  <rect x="350" y="62" width="250" height="130" rx="10" fill="#ffffff" stroke="#1a1a1a" stroke-width="2"/>
+  <text x="370" y="96" font-size="24" fill="#1a1a1a" font-family="Newsreader, Georgia, serif">Map</text>
+  <text x="370" y="120" font-size="14" fill="#495961">Live temperatures and server</text>
+  <text x="370" y="138" font-size="14" fill="#495961">load forecasts build a digital twin</text>
+  <text x="370" y="162" font-size="14" fill="#9a6a2e">Forecast: a reduced model</text>
+  <text x="370" y="180" font-size="14" fill="#9a6a2e">of the flow</text>
+  <path d="M608,127 L702,127" stroke="#1a1a1a" stroke-width="2.5" marker-end="url(#smc-ah)"/>
+  <rect x="710" y="62" width="270" height="130" rx="10" fill="#f4f7fa" stroke="#aab3b8" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="730" y="96" font-size="24" fill="#495961" font-family="Newsreader, Georgia, serif">Control</text>
+  <text x="730" y="126" font-size="14.5" fill="#7d8a93">Optimisation balances</text>
+  <text x="730" y="148" font-size="14.5" fill="#7d8a93">component usage</text>
+  <path d="M845,198 L845,262 L165,262 L165,216" fill="none" stroke="#7d8a93" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#smc-ah)"/>
+</svg></div><figcaption><b>Sense, map, control</b><span>My contributions so far: sense and map.</span></figcaption></figure>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-ds" aria-labelledby="tab-ds" hidden>
+    <div class="top">
+      <div class="deg">
+        <div class="yrs">Oct 2020 – Mar 2021</div>
+        <h3>Intern</h3>
+        <div class="inst">Dassault Systèmes</div>
+      </div>
+      <div class="summary">
+        <p class="big">Project: transient boundary seeding.</p>
+        <p>Simulating the airflow around a whole vehicle is expensive. Transient boundary seeding simulates only the region of interest and feeds the unsteady, turbulent flow from the rest of the domain in at its boundary, in place of a time-averaged condition.</p>
+        <p>I coded this pipeline in Python, to be integrated into PowerFLOW.</p>
+        <ul class="tags"><li>Vehicle aerodynamics</li><li>Transient CFD</li><li>Boundary conditions</li><li>Python</li><li>PowerFLOW</li></ul>
+      </div>
+    </div>
+    <figure class="wide"><div class="card"><svg viewBox="0 0 1000 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Transient boundary seeding: a full-vehicle run records the unsteady flow on the faces of a box around the rear wheel; a Python pipeline turns the record into boundary files; reduced runs simulate only the box and replay the recorded flow at its faces" font-family="Inter Tight, system-ui, sans-serif">
+  <defs>
+    <marker id="tbs-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker>
+    <g id="tbs-car">
+      <path d="M20,118 C20,96 40,88 70,84 L120,80 C150,58 185,44 235,42 L300,42 C335,44 360,60 385,80 L420,84 C440,88 452,100 452,118 Z" fill="#c9d0d6" stroke="#495961" stroke-width="2.5"/>
+      <path d="M150,80 C170,62 195,52 230,52 L262,52 L262,80 Z M274,52 L300,52 C325,54 345,64 362,80 L274,80 Z" fill="#eef2f5" stroke="#495961" stroke-width="2"/>
+      <circle cx="108" cy="118" r="24" fill="#3a4148"/><circle cx="108" cy="118" r="10" fill="#aab3b8"/>
+      <circle cx="362" cy="118" r="24" fill="#3a4148"/><circle cx="362" cy="118" r="10" fill="#aab3b8"/>
+    </g>
+  </defs>
+  <text x="20" y="30" font-size="19" fill="#1a1a1a" font-family="Newsreader, Georgia, serif">1. Full-vehicle run, once</text>
+  <rect x="20" y="50" width="400" height="230" fill="#f4f7fa" stroke="#aab3b8" stroke-width="1.5"/>
+  <g stroke="#7d8a93" stroke-width="2" fill="none" marker-end="url(#tbs-ah)"><path d="M30,110 L70,110"/><path d="M30,160 L70,160"/><path d="M30,210 L70,210"/></g>
+  <use href="#tbs-car" transform="translate(70,100) scale(0.62)"/>
+  <rect x="252" y="140" width="110" height="92" fill="none" stroke="#2f6fd6" stroke-width="3" stroke-dasharray="9 6"/>
+  <g stroke="#d8431c" stroke-width="2.2" fill="none"><path d="M252,152 q6,-6 0,-12"/><path d="M252,168 q-7,6 0,12 q7,6 0,12"/><path d="M252,200 q6,6 0,12 q-6,6 0,12"/></g>
+  <text x="250" y="258" font-size="14.5" fill="#2f6fd6">Rear-wheel box</text>
+  <text x="30" y="306" font-size="14.5" fill="#495961">Record the unsteady flow on the box faces</text>
+  <text x="30" y="326" font-size="14.5" fill="#495961">at every time step.</text>
+  <path d="M428,165 L478,165" stroke="#1a1a1a" stroke-width="2.5" marker-end="url(#tbs-ah)"/>
+  <rect x="484" y="104" width="150" height="122" rx="8" fill="#1a1a1a"/>
+  <text x="559" y="134" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="500">Python pipeline</text>
+  <text x="559" y="160" font-size="13.5" fill="#cdd4dd" text-anchor="middle">read time history</text>
+  <text x="559" y="180" font-size="13.5" fill="#cdd4dd" text-anchor="middle">map to new mesh</text>
+  <text x="559" y="200" font-size="13.5" fill="#cdd4dd" text-anchor="middle">write seeded inlets</text>
+  <path d="M640,165 L690,165" stroke="#1a1a1a" stroke-width="2.5" marker-end="url(#tbs-ah)"/>
+  <text x="700" y="30" font-size="19" fill="#1a1a1a" font-family="Newsreader, Georgia, serif">2. Reduced runs, per design</text>
+  <rect x="700" y="50" width="280" height="230" fill="#f4f7fa" stroke="#2f6fd6" stroke-width="3" stroke-dasharray="9 6"/>
+  <g stroke="#d8431c" stroke-width="2.6" fill="none"><path d="M700,82 q12,-8 26,0 q12,8 24,0"/><path d="M700,132 q12,8 26,0 q12,-8 24,0"/><path d="M700,182 q12,-8 26,0 q12,8 24,0"/><path d="M700,232 q12,8 26,0 q12,-8 24,0"/></g>
+  <path d="M770,50 L980,50 L980,190 L934,190 A74,74 0 0 0 786,190 L770,190 Z" fill="#c9d0d6" stroke="#495961" stroke-width="2.5"/>
+  <circle cx="860" cy="196" r="56" fill="#3a4148"/>
+  <circle cx="860" cy="196" r="30" fill="#e8b77a" stroke="#495961" stroke-width="2"/>
+  <g stroke="#495961" stroke-width="3"><path d="M860,166 L860,226"/><path d="M830,196 L890,196"/><path d="M839,175 L881,217"/><path d="M881,175 L839,217"/></g>
+  <text x="712" y="270" font-size="13.5" fill="#d8431c">seeded flow in</text>
+  <text x="710" y="306" font-size="14.5" fill="#495961">Simulate only the box. Change the rim or</text>
+  <text x="710" y="326" font-size="14.5" fill="#495961">underbody and replay the recorded flow.</text>
+  <line x1="20" y1="360" x2="980" y2="360" stroke="#dfe4e8"/>
+  <text x="20" y="392" font-size="15" fill="#1a1a1a">Full domain, run once: expensive</text>
+  <text x="980" y="392" font-size="15" fill="#1a1a1a" text-anchor="end">Each design change: a fraction of the cells</text>
+</svg></div><figcaption><b>Transient boundary seeding</b><span>One full run records the unsteady flow around the region of interest. The Python pipeline replays it as the inlet of much smaller runs.</span></figcaption></figure>
+  </div>
+</section>
+
+<style>
+  .sw { max-width:1240px; margin:0 auto; padding:24px 5vw 72px; }
+  .sw > h2 { font-size:clamp(32px,4vw,52px); line-height:1.05; }
+  .sw .draft { margin-top:14px; }
+  .tools { display:flex; flex-wrap:wrap; gap:12px; margin-top:32px; }
+  .tools button { background:transparent; border:1px solid var(--rule); border-radius:6px; padding:14px 22px; min-height:56px; cursor:pointer; color:var(--ink); font:400 20px/1.1 'Newsreader',Georgia,serif; opacity:.6; transition:opacity .25s, border-color .25s, background .25s; }
+  .tools button:hover { opacity:.85; }
+  .tools button[aria-selected="true"] { opacity:1; border-color:#3a4352; background:var(--panel); }
+  .tools button .n { display:block; font:300 13px/1.3 'Inter Tight',system-ui,sans-serif; color:var(--muted); margin-top:4px; }
+  .uses { list-style:none; margin-top:28px; border-top:1px solid var(--rule); }
+  .uses > li { border-bottom:1px solid var(--rule); }
+  .uses .row-btn { width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 28px; gap:clamp(16px,4vw,56px); align-items:start; padding:24px 0; background:none; border:0; color:inherit; text-align:left; cursor:pointer; font:inherit; }
+  @media (max-width:820px){ .uses .row-btn { grid-template-columns:minmax(0,1fr) 28px; } .uses .row-btn .for { grid-column:1; } }
+  .uses .when { font-family:'Newsreader',Georgia,serif; color:var(--muted); font-size:17px; }
+  .uses .where { font-family:'Newsreader',Georgia,serif; font-size:23px; line-height:1.2; margin-top:4px; }
+  .uses .for { color:#b9c1cc; }
+  .uses .for a { color:var(--ink); }
+  .uses .chev { font-size:22px; color:var(--muted); transition:transform .25s; justify-self:end; }
+  .uses .row-btn[aria-expanded="true"] .chev { transform:rotate(45deg); color:var(--ink); }
+  .uses .det { padding:0 0 28px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:clamp(16px,4vw,56px); }
+  .uses .det[hidden] { display:none; }
+  @media (max-width:820px){ .uses .det { grid-template-columns:minmax(0,1fr); } .uses .det .sp { display:none; } }
+  .uses .det ul { list-style:none; }
+  .uses .det li { padding:10px 0 10px 18px; position:relative; border-top:1px solid var(--rule); }
+  .uses .det li::before { content:''; position:absolute; left:0; top:20px; width:6px; height:6px; border-radius:50%; background:var(--accent); }
+  .uses .det li b { display:block; font-family:'Newsreader',serif; font-weight:400; font-size:18px; }
+  .uses .det li span { color:var(--muted); font-size:14.5px; }
+  .uses .row-btn.static { cursor:default; }
+  .uses .det ul.sub { margin-top:10px; }
+  .uses .det ul.sub li { border-top:1px dashed var(--rule); }
+  .uses .det ul.sub li::before { background:var(--muted); }
+  .uses .det ul.sub li b { font-size:16.5px; }
+  .uses .more-btn { background:none; border:0; padding:0; color:inherit; cursor:pointer; text-align:left; font:inherit; display:block; }
+  .uses .more-btn .plus { color:var(--muted); font-family:'Inter Tight',sans-serif; font-size:15px; margin-left:4px; }
+  .uses .more-btn[aria-expanded="true"] .plus { color:var(--ink); }
+  .uses .more { margin-top:8px; color:#b9c1cc; font-size:14.5px; max-width:62ch; }
+  .uses .more[hidden] { display:none; }
+</style>
+<section class="sw" id="software">
+  <h2>Software</h2>
+    <div class="tools" role="tablist" aria-label="Tools" id="sw-tools"></div>
+  <ul class="uses" id="sw-uses"></ul>
+</section>
+
+<style>
+  .edu { max-width:1240px; margin:0 auto; padding:clamp(72px,10vw,128px) 5vw 96px; }
+  .edu > h2 { font-size:clamp(32px,4vw,52px); line-height:1.05; }
+  .edu > p.lead { color:var(--muted); margin-top:10px; max-width:60ch; }
+  .logos { display:flex; flex-wrap:wrap; gap:18px; margin-top:44px; }
+  .logos button { background:transparent; border:1px solid var(--rule); border-radius:6px; padding:22px 28px; min-height:96px; display:flex; align-items:center; cursor:pointer; opacity:.55; transition:opacity .25s, border-color .25s, background .25s; }
+  .logos button:hover { opacity:.85; }
+  .logos button[aria-selected="true"] { opacity:1; border-color:#3a4352; background:var(--panel); }
+  .logos img { height:52px; width:auto; display:block; }
+  .logos .tud img { height:44px; }
+  .panel { margin-top:28px; border-top:1px solid var(--rule); padding-top:40px; animation:rise .45s ease both; }
+  .panel[hidden] { display:none; }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .top { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:clamp(24px,5vw,72px); }
+  @media (max-width:820px){ .top { grid-template-columns:minmax(0,1fr); } }
+  .yrs { font-family:'Newsreader',Georgia,serif; color:var(--muted); font-size:19px; }
+  .deg h3 { font-size:clamp(26px,2.6vw,34px); line-height:1.1; margin-top:6px; }
+  .inst { color:#c9d0da; margin-top:6px; font-family:'Newsreader',Georgia,serif; font-size:19px; font-weight:400; }
+  .thesis { margin-top:20px; color:var(--muted); font-size:15px; }
+  .thesis span { display:block; margin-top:4px; font-family:'Newsreader',serif; color:var(--ink); font-size:19px; line-height:1.35; }
+  .summary p { text-align:justify; hyphens:none; }
+  .summary .big { font-family:'Newsreader',serif; font-size:clamp(20px,1.9vw,25px); line-height:1.4; }
+  .summary p + p { margin-top:14px; color:#b9c1cc; max-width:62ch; }
+  .draft { font-size:13px; color:var(--muted); margin-bottom:10px; }
+</style>
+<section class="edu" id="education">
+  <h2>Education</h2>
+  <p class="lead">Select a university to see the degree and the work done there.</p>
+  <div class="logos" role="tablist" aria-label="Universities" id="logos">
+    <button type="button" role="tab" id="tab-soton" aria-selected="true" aria-controls="p-soton" data-id="p-soton"><img src="soton_white.png" alt="University of Southampton"></button>
+    <button type="button" role="tab" id="tab-tud" class="tud" aria-selected="false" aria-controls="p-tud" data-id="p-tud" tabindex="-1"><img src="tudelft_white.png" alt="Delft University of Technology"></button>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-soton" aria-labelledby="tab-soton">
+    <div class="top">
+      <div class="deg">
+        <div class="yrs">2022 – 2026</div>
+        <h3>PhD, Engineering and Environment</h3>
+        <div class="inst">University of Southampton</div>
+        <p class="thesis">Thesis<span>Attached to separation: efficient variational data assimilation for turbulent flows</span></p>
+      </div>
+      <div class="summary">
+        <p class="big">I treat a CFD solver as a differentiable model of the flow. Sparse experimental measurements go in, the discrete adjoint gives exact gradients of the mismatch through the solver, and an optimiser corrects the model until it agrees with the data.</p>
+        <p>The result is a complete 3D mean flow, consistent with both the governing equations and the measurements, recovered from a handful of PIV planes.</p>
+        <ul class="tags"><li>Variational data assimilation</li><li>Discrete adjoint</li><li>RANS</li><li>Separated flows</li><li>Planar PIV</li></ul>
+      </div>
+    </div>
+
+    <style>
+      .flow { margin-top:48px; }
+      .flow h3 { font-size:clamp(24px,2.4vw,32px); }
+      .flow > p { color:var(--muted); margin-top:6px; max-width:70ch; }
+      .row { display:grid; gap:16px; margin-top:22px; }
+      .row.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .row.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      @media (max-width:820px){ .row.two, .row.three { grid-template-columns:minmax(0,1fr); } }
+      figure { margin:0; }
+      figure .card { background:#ffffff; border-radius:8px; padding:12px; display:flex; align-items:center; justify-content:center; aspect-ratio:4/3; }
+      figure img { display:block; max-width:100%; max-height:100%; object-fit:contain; }
+      figcaption { margin-top:10px; }
+      figcaption b { display:block; font-family:'Newsreader',serif; font-weight:400; font-size:20px; }
+      figcaption span { color:var(--muted); font-size:14.5px; }
+      .loop-label { display:flex; align-items:center; gap:12px; margin-top:34px; color:var(--ink); font-family:'Newsreader',Georgia,serif; font-size:20px; font-weight:400; }
+      .card .ph { color:#5a6470; font-size:14px; text-align:center; }
+      .loop-label::after { content:''; flex:1; height:1px; background:var(--rule); }
+      .credit { margin-top:14px; font-size:13px; color:var(--muted); }
+    </style>
+    <div class="flow">
+      <h3>How it works: an airfoil in deep stall</h3>
+      <p>Real results from the thesis. The experiment and the model disagree; the optimiser corrects the model until they agree.</p>
+      <div class="row three">
+        <figure><div class="card"><img src="fig_ref.png" alt="Measured mean streamwise velocity around the stalled airfoil, from PIV" loading="lazy"></div>
+          <figcaption><b>1 · Experiment</b><span>Mean velocity measured with PIV on a single plane.</span></figcaption></figure>
+        <figure><div class="card"><img src="fig_rans.png" alt="Baseline RANS mean streamwise velocity: the separated region is too small" loading="lazy"></div>
+          <figcaption><b>2 · RANS model</b><span>The baseline prediction: the separated region is too small.</span></figcaption></figure>
+        <figure><div class="card"><img src="fig_assim.png" alt="Assimilated mean streamwise velocity around the stalled airfoil, close to the experiment" loading="lazy"></div>
+          <figcaption><b>Assimilated result</b><span>The corrected model's mean streamwise velocity after the optimisation loop.</span></figcaption></figure>
+      </div>
+      <div class="loop-label">Optimisation loop: gradients from the discrete adjoint</div>
+      <div class="row three">
+        <figure><div class="card"><img src="anim_error.webp" alt="Animation: the error field between model and experiment clearing as the optimisation runs" loading="lazy"></div>
+          <figcaption><b>Mismatch clears</b><span>Error between model and experiment, iteration by iteration.</span></figcaption></figure>
+        <figure><div class="card"><img src="anim_forcing.webp" alt="Animation: the streamwise forcing correction building up over the iterations" loading="lazy"></div>
+          <figcaption><b>Correction builds</b><span>The control variable: a momentum forcing added to the model.</span></figcaption></figure>
+        <figure><div class="card"><img src="anim_objective.webp" alt="Animation: the merit function falling against major iteration" loading="lazy"></div>
+          <figcaption><b>Objective falls</b><span>Merit function against iteration.</span></figcaption></figure>
+      </div>
+      
+    </div>
+
+    <style>
+      .problem { margin-top:72px; }
+      .problem h3 { font-size:clamp(28px,3.2vw,42px); line-height:1.1; }
+      .problem > p { margin-top:12px; color:#b9c1cc; max-width:66ch; }
+      .obj-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:32px; }
+      @media (max-width:900px){ .obj-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      .obj-tabs button { text-align:left; background:transparent; border:1px solid var(--rule); border-radius:6px; padding:16px 18px; min-height:44px; color:var(--ink); font:inherit; cursor:pointer; transition:border-color .2s, background .2s; }
+      .obj-tabs button:hover { border-color:#3a4352; }
+      .obj-tabs button[aria-selected="true"] { border-color:var(--accent); background:var(--panel); }
+      .obj-tabs .n { display:block; font-family:'Newsreader',serif; color:var(--accent); font-size:20px; }
+      .obj-tabs .q { display:block; margin-top:4px; font-size:15px; font-weight:400; line-height:1.35; }
+      .obj { margin-top:20px; border:1px solid var(--rule); border-radius:8px; padding:clamp(20px,3vw,36px); background:var(--panel); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(20px,4vw,56px); }
+      @media (max-width:820px){ .obj { grid-template-columns:minmax(0,1fr); } }
+      .obj .case { color:var(--muted); font-size:14px; }
+      .obj h4 { font-size:clamp(24px,2.4vw,32px); line-height:1.15; margin-top:6px; }
+      .obj .what { margin-top:12px; color:#b9c1cc; }
+      .obj .kr { color:var(--muted); font-size:14px; }
+      .obj .result { font-size:clamp(17px,1.5vw,19px); line-height:1.45; margin-top:6px; color:var(--accent); font-weight:400; }
+      .obj .result.todo { color:var(--muted); font-style:normal; }
+      .obj .link { display:inline-block; margin-top:18px; font-weight:400; }
+      .obj .fig { margin-top:18px; background:#fff; border-radius:8px; padding:10px; }
+      .obj .fig img { display:block; width:100%; max-height:300px; object-fit:contain; }
+      .obj .ask { color:var(--muted); font-size:14px; margin-top:4px; }
+    </style>
+    <div class="problem">
+      <h3>So what is the problem?</h3>
+      <p>RANS solvers are fast but often wrong in separated flows, and correcting them with sparse data raises its own questions. The thesis set out to answer four.</p>
+      <style>
+        .pair { grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:8px; }
+        @media (max-width:820px){ .pair { grid-template-columns:minmax(0,1fr); } }
+        .pair figure .card { aspect-ratio:782/372; padding:10px; }
+        .pair figure .card img { width:100%; height:100%; object-fit:contain; }
+        .arch-box { position:relative; width:100%; height:100%; overflow:hidden; }
+        .arch-inner { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; --ink:#1a1a1a; --ink-muted:#495961; font-family:'Inter Tight',system-ui,sans-serif; }
+        .arch-inner .pin { position:absolute; }
+        .arch-inner .small { font-size:26px; line-height:1.3; }
+        .pair figcaption b { font-size:18px; }
+      </style>
+      <style>
+        .quad { grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:8px; }
+        @media (max-width:820px){ .quad { grid-template-columns:minmax(0,1fr); } }
+        .quad figure .card { aspect-ratio:auto; padding:0; overflow:hidden; }
+        .quad figure img { width:100%; }
+        .quad figure.sel .card { outline:3px solid var(--accent); outline-offset:3px; }
+        .quad figcaption b { font-size:18px; }
+        .duo { grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:8px; align-items:start; }
+        @media (max-width:820px){ .duo { grid-template-columns:minmax(0,1fr); } }
+        .duo figure .card { aspect-ratio:16/10; padding:12px; }
+        .duo figure img { width:100%; height:100%; object-fit:contain; }
+        .duo figcaption b { font-size:18px; }
+        .quad figure.pie { grid-column:1 / -1; max-width:640px; justify-self:center; width:100%; margin-top:12px; }
+        .quad figure.pie .card { padding:16px; }
+        .quad-note { grid-column:1 / -1; color:var(--muted); font-size:14.5px; }
+        .quad-note i { display:inline-block; width:22px; height:3px; vertical-align:middle; margin:0 6px 0 2px; }
+      </style>
+      <template id="arch-tpl"><div class="arch-box" role="img" aria-label="Experiment: four PIV planes placed along the stalled wing, with a line drawn through the separation-bubble cores that bends into an arch across the span"><div class="arch-inner">
+<p class="pin" id="ev-tip" style="left:870.2768888317592px;top:292.8996928559136px;width:260px;margin:0;font-size:26px;line-height:1.3;text-align:left;color:var(--ink);color:var(--ink-muted)">End plate</p>
+<p class="pin" id="ev-root" style="left:145.0px;top:888.0px;width:185px;margin:0;font-size:26px;line-height:1.3;text-align:right;color:var(--ink);color:var(--ink-muted)">To tunnel wall</p>
+<div class="pin" id="ev-w0" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none"><svg aria-label="Wing between z/c = 0 and z/c = 0.52" height="1080" viewbox="0 0 1920 1080" width="1920" xmlns="http://www.w3.org/2000/svg"><polygon fill="#aab3b8" points="600.0,250.0 599.9,251.2 600.1,252.5 600.7,253.8 601.6,255.2 602.9,256.6 604.5,258.1 606.5,259.6 608.8,261.1 611.4,262.7 614.4,264.3 617.6,266.0 621.2,267.6 625.1,269.3 629.2,270.9 633.6,272.6 638.3,274.3 643.2,275.9 648.4,277.5 653.7,279.1 659.3,280.7 665.1,282.3 671.1,283.8 677.2,285.3 683.4,286.8 689.8,288.2 696.3,289.6 702.8,290.9 709.4,292.3 716.1,293.5 722.8,294.8 729.5,296.0 736.2,297.2 742.9,298.3 749.5,299.4 756.1,300.4 762.6,301.4 768.9,302.4 775.2,303.3 781.3,304.2 787.2,305.0 793.0,305.8 798.6,306.6 804.0,307.3 809.2,308.0 814.1,308.6 818.8,309.2 823.2,309.7 827.4,310.2 831.2,310.6 834.8,311.0 838.0,311.4 841.0,311.7 843.6,312.0 845.9,312.2 847.8,312.4 849.4,312.6 850.7,312.7 851.6,312.8 852.1,312.9 852.3,312.9 763.9,541.7 763.7,541.7 763.2,541.6 762.3,541.5 761.0,541.4 759.4,541.2 757.5,541.0 755.2,540.8 752.6,540.5 749.6,540.2 746.4,539.8 742.8,539.4 739.0,539.0 734.8,538.5 730.4,538.0 725.7,537.4 720.8,536.8 715.6,536.1 710.2,535.4 704.6,534.6 698.8,533.8 692.9,533.0 686.8,532.1 680.5,531.2 674.2,530.2 667.7,529.2 661.1,528.2 654.5,527.1 647.8,526.0 641.1,524.8 634.4,523.6 627.7,522.3 621.0,521.1 614.4,519.7 607.9,518.4 601.4,517.0 595.0,515.6 588.8,514.1 582.7,512.6 576.7,511.1 570.9,509.5 565.3,507.9 560.0,506.3 554.8,504.7 549.9,503.1 545.2,501.4 540.8,499.7 536.7,498.1 532.8,496.4 529.2,494.8 526.0,493.1 523.0,491.5 520.4,489.9 518.1,488.4 516.1,486.9 514.5,485.4 513.2,484.0 512.3,482.6 511.7,481.3 511.5,480.0 511.6,478.8" stroke="none"></polygon><polygon fill="#d7dde1" points="600.0,250.0 600.5,248.9 601.3,247.9 602.4,247.0 603.9,246.2 605.7,245.5 607.8,245.0 610.2,244.6 613.0,244.3 616.1,244.1 619.4,244.1 623.1,244.2 627.0,244.4 631.2,244.7 635.6,245.2 640.3,245.8 645.2,246.6 650.3,247.4 655.6,248.4 661.1,249.5 666.8,250.7 672.6,252.1 678.6,253.5 684.7,255.1 690.9,256.7 697.2,258.4 703.6,260.2 710.0,262.1 716.5,264.1 723.0,266.1 729.5,268.1 736.0,270.2 742.4,272.3 748.8,274.5 755.2,276.6 761.5,278.8 767.7,280.9 773.8,283.0 779.7,285.2 785.5,287.2 791.2,289.3 796.6,291.3 801.9,293.3 807.0,295.2 811.9,297.0 816.6,298.8 821.0,300.5 825.1,302.1 829.0,303.6 832.6,305.0 836.0,306.3 839.0,307.5 841.8,308.6 844.2,309.6 846.3,310.5 848.1,311.2 849.6,311.8 850.8,312.3 851.6,312.6 852.1,312.8 852.3,312.9 763.9,541.7 763.7,541.6 763.2,541.4 762.4,541.1 761.2,540.6 759.7,540.0 757.9,539.3 755.8,538.4 753.4,537.4 750.6,536.3 747.6,535.1 744.2,533.8 740.6,532.4 736.7,530.9 732.6,529.3 728.2,527.6 723.5,525.8 718.6,524.0 713.5,522.1 708.2,520.1 702.8,518.1 697.1,516.0 691.3,514.0 685.4,511.8 679.3,509.7 673.1,507.6 666.8,505.4 660.4,503.3 654.0,501.1 647.6,499.0 641.1,496.9 634.6,494.9 628.1,492.9 621.6,490.9 615.2,489.0 608.8,487.2 602.5,485.5 596.3,483.9 590.2,482.3 584.2,480.9 578.4,479.5 572.7,478.3 567.2,477.2 561.9,476.2 556.8,475.4 551.9,474.6 547.2,474.0 542.8,473.5 538.6,473.2 534.7,473.0 531.0,472.9 527.7,472.9 524.6,473.1 521.8,473.4 519.4,473.8 517.3,474.3 515.5,475.0 514.0,475.8 512.9,476.7 512.1,477.7 511.6,478.8" stroke="none"></polygon><line stroke="#495961" stroke-width="2.5" x1="600.0" x2="511.6" y1="250.0" y2="478.8"></line><line stroke="#495961" stroke-width="2.5" x1="852.3" x2="763.9" y1="312.9" y2="541.7"></line><polyline fill="none" points="600.0,250.0 600.5,248.9 601.3,247.9 602.4,247.0 603.9,246.2 605.7,245.5 607.8,245.0 610.2,244.6 613.0,244.3 616.1,244.1 619.4,244.1 623.1,244.2 627.0,244.4 631.2,244.7 635.6,245.2 640.3,245.8 645.2,246.6 650.3,247.4 655.6,248.4 661.1,249.5 666.8,250.7 672.6,252.1 678.6,253.5 684.7,255.1 690.9,256.7 697.2,258.4 703.6,260.2 710.0,262.1 716.5,264.1 723.0,266.1 729.5,268.1 736.0,270.2 742.4,272.3 748.8,274.5 755.2,276.6 761.5,278.8 767.7,280.9 773.8,283.0 779.7,285.2 785.5,287.2 791.2,289.3 796.6,291.3 801.9,293.3 807.0,295.2 811.9,297.0 816.6,298.8 821.0,300.5 825.1,302.1 829.0,303.6 832.6,305.0 836.0,306.3 839.0,307.5 841.8,308.6 844.2,309.6 846.3,310.5 848.1,311.2 849.6,311.8 850.8,312.3 851.6,312.6 852.1,312.8 852.3,312.9" stroke="#495961" stroke-width="2.5"></polyline></svg></div>
+<img alt="Measured mean streamwise velocity at z/c = 0.52, around the bubble" class="pin" id="sc-f3" src="sc_z052.png" style="left:510px;top:444px;width:388px;height:82px;"/>
+<div class="pin" id="ev-w1" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none"><svg aria-label="Wing between z/c = 0.52 and z/c = 0.71" height="1080" viewbox="0 0 1920 1080" width="1920" xmlns="http://www.w3.org/2000/svg"><polygon fill="#aab3b8" points="511.6,478.8 511.5,480.0 511.7,481.3 512.3,482.6 513.2,484.0 514.5,485.4 516.1,486.9 518.1,488.4 520.4,489.9 523.0,491.5 526.0,493.1 529.2,494.8 532.8,496.4 536.7,498.1 540.8,499.7 545.2,501.4 549.9,503.1 554.8,504.7 560.0,506.3 565.3,507.9 570.9,509.5 576.7,511.1 582.7,512.6 588.8,514.1 595.0,515.6 601.4,517.0 607.9,518.4 614.4,519.7 621.0,521.1 627.7,522.3 634.4,523.6 641.1,524.8 647.8,526.0 654.5,527.1 661.1,528.2 667.7,529.2 674.2,530.2 680.5,531.2 686.8,532.1 692.9,533.0 698.8,533.8 704.6,534.6 710.2,535.4 715.6,536.1 720.8,536.8 725.7,537.4 730.4,538.0 734.8,538.5 739.0,539.0 742.8,539.4 746.4,539.8 749.6,540.2 752.6,540.5 755.2,540.8 757.5,541.0 759.4,541.2 761.0,541.4 762.3,541.5 763.2,541.6 763.7,541.7 763.9,541.7 731.6,625.3 731.4,625.3 730.9,625.2 730.0,625.1 728.7,625.0 727.1,624.8 725.2,624.6 722.9,624.4 720.3,624.1 717.3,623.8 714.1,623.4 710.5,623.0 706.7,622.6 702.5,622.1 698.1,621.6 693.4,621.0 688.5,620.4 683.3,619.7 677.9,619.0 672.3,618.2 666.5,617.4 660.6,616.6 654.5,615.7 648.2,614.8 641.9,613.8 635.4,612.8 628.8,611.8 622.2,610.7 615.5,609.6 608.8,608.4 602.1,607.2 595.4,605.9 588.7,604.7 582.1,603.3 575.6,602.0 569.1,600.6 562.7,599.2 556.5,597.7 550.4,596.2 544.4,594.7 538.6,593.1 533.0,591.5 527.7,589.9 522.5,588.3 517.6,586.7 512.9,585.0 508.5,583.3 504.4,581.7 500.5,580.0 496.9,578.4 493.7,576.7 490.7,575.1 488.1,573.5 485.8,572.0 483.8,570.5 482.2,569.0 480.9,567.6 480.0,566.2 479.4,564.9 479.2,563.6 479.3,562.4" stroke="none"></polygon><polygon fill="#d7dde1" points="511.6,478.8 512.1,477.7 512.9,476.7 514.0,475.8 515.5,475.0 517.3,474.3 519.4,473.8 521.8,473.4 524.6,473.1 527.7,472.9 531.0,472.9 534.7,473.0 538.6,473.2 542.8,473.5 547.2,474.0 551.9,474.6 556.8,475.4 561.9,476.2 567.2,477.2 572.7,478.3 578.4,479.5 584.2,480.9 590.2,482.3 596.3,483.9 602.5,485.5 608.8,487.2 615.2,489.0 621.6,490.9 628.1,492.9 634.6,494.9 641.1,496.9 647.6,499.0 654.0,501.1 660.4,503.3 666.8,505.4 673.1,507.6 679.3,509.7 685.4,511.8 691.3,514.0 697.1,516.0 702.8,518.1 708.2,520.1 713.5,522.1 718.6,524.0 723.5,525.8 728.2,527.6 732.6,529.3 736.7,530.9 740.6,532.4 744.2,533.8 747.6,535.1 750.6,536.3 753.4,537.4 755.8,538.4 757.9,539.3 759.7,540.0 761.2,540.6 762.4,541.1 763.2,541.4 763.7,541.6 763.9,541.7 731.6,625.3 731.4,625.2 730.9,625.0 730.1,624.7 728.9,624.2 727.4,623.6 725.6,622.9 723.5,622.0 721.1,621.0 718.3,619.9 715.3,618.7 711.9,617.4 708.3,616.0 704.4,614.5 700.3,612.9 695.9,611.2 691.2,609.4 686.3,607.6 681.2,605.7 675.9,603.7 670.5,601.7 664.8,599.6 659.0,597.6 653.1,595.4 647.0,593.3 640.8,591.2 634.5,589.0 628.1,586.9 621.7,584.7 615.3,582.6 608.8,580.5 602.3,578.5 595.8,576.5 589.3,574.5 582.9,572.6 576.5,570.8 570.2,569.1 564.0,567.5 557.9,565.9 551.9,564.5 546.1,563.1 540.4,561.9 534.9,560.8 529.6,559.8 524.5,559.0 519.6,558.2 514.9,557.6 510.5,557.1 506.3,556.8 502.4,556.6 498.7,556.5 495.4,556.5 492.3,556.7 489.5,557.0 487.1,557.4 485.0,557.9 483.2,558.6 481.7,559.4 480.6,560.3 479.8,561.3 479.3,562.4" stroke="none"></polygon><line stroke="#495961" stroke-width="2.5" x1="511.6" x2="479.3" y1="478.8" y2="562.4"></line><line stroke="#495961" stroke-width="2.5" x1="763.9" x2="731.6" y1="541.7" y2="625.3"></line><polyline fill="none" points="511.6,478.8 512.1,477.7 512.9,476.7 514.0,475.8 515.5,475.0 517.3,474.3 519.4,473.8 521.8,473.4 524.6,473.1 527.7,472.9 531.0,472.9 534.7,473.0 538.6,473.2 542.8,473.5 547.2,474.0 551.9,474.6 556.8,475.4 561.9,476.2 567.2,477.2 572.7,478.3 578.4,479.5 584.2,480.9 590.2,482.3 596.3,483.9 602.5,485.5 608.8,487.2 615.2,489.0 621.6,490.9 628.1,492.9 634.6,494.9 641.1,496.9 647.6,499.0 654.0,501.1 660.4,503.3 666.8,505.4 673.1,507.6 679.3,509.7 685.4,511.8 691.3,514.0 697.1,516.0 702.8,518.1 708.2,520.1 713.5,522.1 718.6,524.0 723.5,525.8 728.2,527.6 732.6,529.3 736.7,530.9 740.6,532.4 744.2,533.8 747.6,535.1 750.6,536.3 753.4,537.4 755.8,538.4 757.9,539.3 759.7,540.0 761.2,540.6 762.4,541.1 763.2,541.4 763.7,541.6 763.9,541.7" stroke="#495961" stroke-width="2.5"></polyline></svg></div>
+<img alt="Measured mean streamwise velocity at z/c = 0.71, around the bubble" class="pin" id="sc-f2" src="sc_z071.png" style="left:477px;top:527px;width:388px;height:82px;"/>
+<div class="pin" id="ev-w2" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none"><svg aria-label="Wing between z/c = 0.71 and z/c = 0.9" height="1080" viewbox="0 0 1920 1080" width="1920" xmlns="http://www.w3.org/2000/svg"><polygon fill="#aab3b8" points="479.3,562.4 479.2,563.6 479.4,564.9 480.0,566.2 480.9,567.6 482.2,569.0 483.8,570.5 485.8,572.0 488.1,573.5 490.7,575.1 493.7,576.7 496.9,578.4 500.5,580.0 504.4,581.7 508.5,583.3 512.9,585.0 517.6,586.7 522.5,588.3 527.7,589.9 533.0,591.5 538.6,593.1 544.4,594.7 550.4,596.2 556.5,597.7 562.7,599.2 569.1,600.6 575.6,602.0 582.1,603.3 588.7,604.7 595.4,605.9 602.1,607.2 608.8,608.4 615.5,609.6 622.2,610.7 628.8,611.8 635.4,612.8 641.9,613.8 648.2,614.8 654.5,615.7 660.6,616.6 666.5,617.4 672.3,618.2 677.9,619.0 683.3,619.7 688.5,620.4 693.4,621.0 698.1,621.6 702.5,622.1 706.7,622.6 710.5,623.0 714.1,623.4 717.3,623.8 720.3,624.1 722.9,624.4 725.2,624.6 727.1,624.8 728.7,625.0 730.0,625.1 730.9,625.2 731.4,625.3 731.6,625.3 699.3,708.9 699.1,708.9 698.6,708.8 697.7,708.7 696.4,708.6 694.8,708.4 692.9,708.2 690.6,708.0 688.0,707.7 685.0,707.4 681.8,707.0 678.2,706.6 674.4,706.2 670.2,705.7 665.8,705.2 661.1,704.6 656.2,704.0 651.0,703.3 645.6,702.6 640.0,701.8 634.2,701.0 628.3,700.2 622.2,699.3 615.9,698.4 609.6,697.4 603.1,696.4 596.5,695.4 589.9,694.3 583.2,693.2 576.5,692.0 569.8,690.8 563.1,689.5 556.4,688.3 549.8,686.9 543.3,685.6 536.8,684.2 530.4,682.8 524.2,681.3 518.1,679.8 512.1,678.3 506.3,676.7 500.7,675.1 495.4,673.5 490.2,671.9 485.3,670.3 480.6,668.6 476.2,666.9 472.1,665.3 468.2,663.6 464.6,662.0 461.4,660.3 458.4,658.7 455.8,657.1 453.5,655.6 451.5,654.1 449.9,652.6 448.6,651.2 447.7,649.8 447.1,648.5 446.9,647.2 447.0,646.0" stroke="none"></polygon><polygon fill="#d7dde1" points="479.3,562.4 479.8,561.3 480.6,560.3 481.7,559.4 483.2,558.6 485.0,557.9 487.1,557.4 489.5,557.0 492.3,556.7 495.4,556.5 498.7,556.5 502.4,556.6 506.3,556.8 510.5,557.1 514.9,557.6 519.6,558.2 524.5,559.0 529.6,559.8 534.9,560.8 540.4,561.9 546.1,563.1 551.9,564.5 557.9,565.9 564.0,567.5 570.2,569.1 576.5,570.8 582.9,572.6 589.3,574.5 595.8,576.5 602.3,578.5 608.8,580.5 615.3,582.6 621.7,584.7 628.1,586.9 634.5,589.0 640.8,591.2 647.0,593.3 653.1,595.4 659.0,597.6 664.8,599.6 670.5,601.7 675.9,603.7 681.2,605.7 686.3,607.6 691.2,609.4 695.9,611.2 700.3,612.9 704.4,614.5 708.3,616.0 711.9,617.4 715.3,618.7 718.3,619.9 721.1,621.0 723.5,622.0 725.6,622.9 727.4,623.6 728.9,624.2 730.1,624.7 730.9,625.0 731.4,625.2 731.6,625.3 699.3,708.9 699.1,708.8 698.6,708.6 697.8,708.3 696.6,707.8 695.1,707.2 693.3,706.5 691.2,705.6 688.8,704.6 686.0,703.5 683.0,702.3 679.6,701.0 676.0,699.6 672.1,698.1 668.0,696.5 663.6,694.8 658.9,693.0 654.0,691.2 648.9,689.3 643.6,687.3 638.2,685.3 632.5,683.2 626.7,681.2 620.8,679.0 614.7,676.9 608.5,674.8 602.2,672.6 595.8,670.5 589.4,668.3 583.0,666.2 576.5,664.1 570.0,662.1 563.5,660.1 557.0,658.1 550.6,656.2 544.2,654.4 537.9,652.7 531.7,651.1 525.6,649.5 519.6,648.1 513.8,646.7 508.1,645.5 502.6,644.4 497.3,643.4 492.2,642.6 487.3,641.8 482.6,641.2 478.2,640.7 474.0,640.4 470.1,640.2 466.4,640.1 463.1,640.1 460.0,640.3 457.2,640.6 454.8,641.0 452.7,641.5 450.9,642.2 449.4,643.0 448.3,643.9 447.5,644.9 447.0,646.0" stroke="none"></polygon><line stroke="#495961" stroke-width="2.5" x1="479.3" x2="447.0" y1="562.4" y2="646.0"></line><line stroke="#495961" stroke-width="2.5" x1="731.6" x2="699.3" y1="625.3" y2="708.9"></line><polyline fill="none" points="479.3,562.4 479.8,561.3 480.6,560.3 481.7,559.4 483.2,558.6 485.0,557.9 487.1,557.4 489.5,557.0 492.3,556.7 495.4,556.5 498.7,556.5 502.4,556.6 506.3,556.8 510.5,557.1 514.9,557.6 519.6,558.2 524.5,559.0 529.6,559.8 534.9,560.8 540.4,561.9 546.1,563.1 551.9,564.5 557.9,565.9 564.0,567.5 570.2,569.1 576.5,570.8 582.9,572.6 589.3,574.5 595.8,576.5 602.3,578.5 608.8,580.5 615.3,582.6 621.7,584.7 628.1,586.9 634.5,589.0 640.8,591.2 647.0,593.3 653.1,595.4 659.0,597.6 664.8,599.6 670.5,601.7 675.9,603.7 681.2,605.7 686.3,607.6 691.2,609.4 695.9,611.2 700.3,612.9 704.4,614.5 708.3,616.0 711.9,617.4 715.3,618.7 718.3,619.9 721.1,621.0 723.5,622.0 725.6,622.9 727.4,623.6 728.9,624.2 730.1,624.7 730.9,625.0 731.4,625.2 731.6,625.3" stroke="#495961" stroke-width="2.5"></polyline></svg></div>
+<img alt="Measured mean streamwise velocity at z/c = 0.9, around the bubble" class="pin" id="sc-f1" src="sc_z090.png" style="left:445px;top:611px;width:388px;height:82px;"/>
+<div class="pin" id="ev-w3" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none"><svg aria-label="Wing between z/c = 0.9 and z/c = 1.1" height="1080" viewbox="0 0 1920 1080" width="1920" xmlns="http://www.w3.org/2000/svg"><polygon fill="#aab3b8" points="447.0,646.0 446.9,647.2 447.1,648.5 447.7,649.8 448.6,651.2 449.9,652.6 451.5,654.1 453.5,655.6 455.8,657.1 458.4,658.7 461.4,660.3 464.6,662.0 468.2,663.6 472.1,665.3 476.2,666.9 480.6,668.6 485.3,670.3 490.2,671.9 495.4,673.5 500.7,675.1 506.3,676.7 512.1,678.3 518.1,679.8 524.2,681.3 530.4,682.8 536.8,684.2 543.3,685.6 549.8,686.9 556.4,688.3 563.1,689.5 569.8,690.8 576.5,692.0 583.2,693.2 589.9,694.3 596.5,695.4 603.1,696.4 609.6,697.4 615.9,698.4 622.2,699.3 628.3,700.2 634.2,701.0 640.0,701.8 645.6,702.6 651.0,703.3 656.2,704.0 661.1,704.6 665.8,705.2 670.2,705.7 674.4,706.2 678.2,706.6 681.8,707.0 685.0,707.4 688.0,707.7 690.6,708.0 692.9,708.2 694.8,708.4 696.4,708.6 697.7,708.7 698.6,708.8 699.1,708.9 699.3,708.9 665.3,796.9 665.1,796.9 664.6,796.8 663.7,796.7 662.4,796.6 660.8,796.4 658.9,796.2 656.6,796.0 654.0,795.7 651.0,795.4 647.8,795.0 644.2,794.6 640.4,794.2 636.2,793.7 631.8,793.2 627.1,792.6 622.2,792.0 617.0,791.3 611.6,790.6 606.0,789.8 600.2,789.0 594.3,788.2 588.2,787.3 581.9,786.4 575.6,785.4 569.1,784.4 562.5,783.4 555.9,782.3 549.2,781.2 542.5,780.0 535.8,778.8 529.1,777.5 522.4,776.3 515.8,774.9 509.3,773.6 502.8,772.2 496.4,770.8 490.2,769.3 484.1,767.8 478.1,766.3 472.3,764.7 466.7,763.1 461.4,761.5 456.2,759.9 451.3,758.3 446.6,756.6 442.2,754.9 438.1,753.3 434.2,751.6 430.6,750.0 427.4,748.3 424.4,746.7 421.8,745.1 419.5,743.6 417.5,742.1 415.9,740.6 414.6,739.2 413.7,737.8 413.1,736.5 412.9,735.2 413.0,734.0" stroke="none"></polygon><polygon fill="#d7dde1" points="447.0,646.0 447.5,644.9 448.3,643.9 449.4,643.0 450.9,642.2 452.7,641.5 454.8,641.0 457.2,640.6 460.0,640.3 463.1,640.1 466.4,640.1 470.1,640.2 474.0,640.4 478.2,640.7 482.6,641.2 487.3,641.8 492.2,642.6 497.3,643.4 502.6,644.4 508.1,645.5 513.8,646.7 519.6,648.1 525.6,649.5 531.7,651.1 537.9,652.7 544.2,654.4 550.6,656.2 557.0,658.1 563.5,660.1 570.0,662.1 576.5,664.1 583.0,666.2 589.4,668.3 595.8,670.5 602.2,672.6 608.5,674.8 614.7,676.9 620.8,679.0 626.7,681.2 632.5,683.2 638.2,685.3 643.6,687.3 648.9,689.3 654.0,691.2 658.9,693.0 663.6,694.8 668.0,696.5 672.1,698.1 676.0,699.6 679.6,701.0 683.0,702.3 686.0,703.5 688.8,704.6 691.2,705.6 693.3,706.5 695.1,707.2 696.6,707.8 697.8,708.3 698.6,708.6 699.1,708.8 699.3,708.9 665.3,796.9 665.1,796.8 664.6,796.6 663.8,796.3 662.6,795.8 661.1,795.2 659.3,794.5 657.2,793.6 654.8,792.6 652.0,791.5 649.0,790.3 645.6,789.0 642.0,787.6 638.1,786.1 634.0,784.5 629.6,782.8 624.9,781.0 620.0,779.2 614.9,777.3 609.6,775.3 604.2,773.3 598.5,771.2 592.7,769.2 586.8,767.0 580.7,764.9 574.5,762.8 568.2,760.6 561.8,758.5 555.4,756.3 549.0,754.2 542.5,752.1 536.0,750.1 529.5,748.1 523.0,746.1 516.6,744.2 510.2,742.4 503.9,740.7 497.7,739.1 491.6,737.5 485.6,736.1 479.8,734.7 474.1,733.5 468.6,732.4 463.3,731.4 458.2,730.6 453.3,729.8 448.6,729.2 444.2,728.7 440.0,728.4 436.1,728.2 432.4,728.1 429.1,728.1 426.0,728.3 423.2,728.6 420.8,729.0 418.7,729.5 416.9,730.2 415.4,731.0 414.3,731.9 413.5,732.9 413.0,734.0" stroke="none"></polygon><line stroke="#495961" stroke-width="2.5" x1="447.0" x2="413.0" y1="646.0" y2="734.0"></line><line stroke="#495961" stroke-width="2.5" x1="699.3" x2="665.3" y1="708.9" y2="796.9"></line><polyline fill="none" points="447.0,646.0 447.5,644.9 448.3,643.9 449.4,643.0 450.9,642.2 452.7,641.5 454.8,641.0 457.2,640.6 460.0,640.3 463.1,640.1 466.4,640.1 470.1,640.2 474.0,640.4 478.2,640.7 482.6,641.2 487.3,641.8 492.2,642.6 497.3,643.4 502.6,644.4 508.1,645.5 513.8,646.7 519.6,648.1 525.6,649.5 531.7,651.1 537.9,652.7 544.2,654.4 550.6,656.2 557.0,658.1 563.5,660.1 570.0,662.1 576.5,664.1 583.0,666.2 589.4,668.3 595.8,670.5 602.2,672.6 608.5,674.8 614.7,676.9 620.8,679.0 626.7,681.2 632.5,683.2 638.2,685.3 643.6,687.3 648.9,689.3 654.0,691.2 658.9,693.0 663.6,694.8 668.0,696.5 672.1,698.1 676.0,699.6 679.6,701.0 683.0,702.3 686.0,703.5 688.8,704.6 691.2,705.6 693.3,706.5 695.1,707.2 696.6,707.8 697.8,708.3 698.6,708.6 699.1,708.8 699.3,708.9" stroke="#495961" stroke-width="2.5"></polyline></svg></div>
+<img alt="Measured mean streamwise velocity at z/c = 1.1, around the bubble" class="pin" id="sc-f0" src="sc_z110.png" style="left:411px;top:699px;width:388px;height:82px;"/>
+<div class="pin" id="ev-w4" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none"><svg aria-label="Wing between z/c = 1.1 and z/c = 1.5" height="1080" viewbox="0 0 1920 1080" width="1920" xmlns="http://www.w3.org/2000/svg"><polygon fill="#aab3b8" points="413.0,734.0 412.9,735.2 413.1,736.5 413.7,737.8 414.6,739.2 415.9,740.6 417.5,742.1 419.5,743.6 421.8,745.1 424.4,746.7 427.4,748.3 430.6,750.0 434.2,751.6 438.1,753.3 442.2,754.9 446.6,756.6 451.3,758.3 456.2,759.9 461.4,761.5 466.7,763.1 472.3,764.7 478.1,766.3 484.1,767.8 490.2,769.3 496.4,770.8 502.8,772.2 509.3,773.6 515.8,774.9 522.4,776.3 529.1,777.5 535.8,778.8 542.5,780.0 549.2,781.2 555.9,782.3 562.5,783.4 569.1,784.4 575.6,785.4 581.9,786.4 588.2,787.3 594.3,788.2 600.2,789.0 606.0,789.8 611.6,790.6 617.0,791.3 622.2,792.0 627.1,792.6 631.8,793.2 636.2,793.7 640.4,794.2 644.2,794.6 647.8,795.0 651.0,795.4 654.0,795.7 656.6,796.0 658.9,796.2 660.8,796.4 662.4,796.6 663.7,796.7 664.6,796.8 665.1,796.9 665.3,796.9 597.3,972.9 597.1,972.9 596.6,972.8 595.7,972.7 594.4,972.6 592.8,972.4 590.9,972.2 588.6,972.0 586.0,971.7 583.0,971.4 579.8,971.0 576.2,970.6 572.4,970.2 568.2,969.7 563.8,969.2 559.1,968.6 554.2,968.0 549.0,967.3 543.6,966.6 538.0,965.8 532.2,965.0 526.3,964.2 520.2,963.3 513.9,962.4 507.6,961.4 501.1,960.4 494.5,959.4 487.9,958.3 481.2,957.2 474.5,956.0 467.8,954.8 461.1,953.5 454.4,952.3 447.8,950.9 441.3,949.6 434.8,948.2 428.4,946.8 422.2,945.3 416.1,943.8 410.1,942.3 404.3,940.7 398.7,939.1 393.4,937.5 388.2,935.9 383.3,934.3 378.6,932.6 374.2,930.9 370.1,929.3 366.2,927.6 362.6,926.0 359.4,924.3 356.4,922.7 353.8,921.1 351.5,919.6 349.5,918.1 347.9,916.6 346.6,915.2 345.7,913.8 345.1,912.5 344.9,911.2 345.0,910.0" stroke="none"></polygon><polygon fill="#d7dde1" points="413.0,734.0 413.5,732.9 414.3,731.9 415.4,731.0 416.9,730.2 418.7,729.5 420.8,729.0 423.2,728.6 426.0,728.3 429.1,728.1 432.4,728.1 436.1,728.2 440.0,728.4 444.2,728.7 448.6,729.2 453.3,729.8 458.2,730.6 463.3,731.4 468.6,732.4 474.1,733.5 479.8,734.7 485.6,736.1 491.6,737.5 497.7,739.1 503.9,740.7 510.2,742.4 516.6,744.2 523.0,746.1 529.5,748.1 536.0,750.1 542.5,752.1 549.0,754.2 555.4,756.3 561.8,758.5 568.2,760.6 574.5,762.8 580.7,764.9 586.8,767.0 592.7,769.2 598.5,771.2 604.2,773.3 609.6,775.3 614.9,777.3 620.0,779.2 624.9,781.0 629.6,782.8 634.0,784.5 638.1,786.1 642.0,787.6 645.6,789.0 649.0,790.3 652.0,791.5 654.8,792.6 657.2,793.6 659.3,794.5 661.1,795.2 662.6,795.8 663.8,796.3 664.6,796.6 665.1,796.8 665.3,796.9 597.3,972.9 597.1,972.8 596.6,972.6 595.8,972.3 594.6,971.8 593.1,971.2 591.3,970.5 589.2,969.6 586.8,968.6 584.0,967.5 581.0,966.3 577.6,965.0 574.0,963.6 570.1,962.1 566.0,960.5 561.6,958.8 556.9,957.0 552.0,955.2 546.9,953.3 541.6,951.3 536.2,949.3 530.5,947.2 524.7,945.2 518.8,943.0 512.7,940.9 506.5,938.8 500.2,936.6 493.8,934.5 487.4,932.3 481.0,930.2 474.5,928.1 468.0,926.1 461.5,924.1 455.0,922.1 448.6,920.2 442.2,918.4 435.9,916.7 429.7,915.1 423.6,913.5 417.6,912.1 411.8,910.7 406.1,909.5 400.6,908.4 395.3,907.4 390.2,906.6 385.3,905.8 380.6,905.2 376.2,904.7 372.0,904.4 368.1,904.2 364.4,904.1 361.1,904.1 358.0,904.3 355.2,904.6 352.8,905.0 350.7,905.5 348.9,906.2 347.4,907.0 346.3,907.9 345.5,908.9 345.0,910.0" stroke="none"></polygon><line stroke="#495961" stroke-width="2.5" x1="413.0" x2="345.0" y1="734.0" y2="910.0"></line><line stroke="#495961" stroke-width="2.5" x1="665.3" x2="597.3" y1="796.9" y2="972.9"></line><polyline fill="none" points="413.0,734.0 413.5,732.9 414.3,731.9 415.4,731.0 416.9,730.2 418.7,729.5 420.8,729.0 423.2,728.6 426.0,728.3 429.1,728.1 432.4,728.1 436.1,728.2 440.0,728.4 444.2,728.7 448.6,729.2 453.3,729.8 458.2,730.6 463.3,731.4 468.6,732.4 474.1,733.5 479.8,734.7 485.6,736.1 491.6,737.5 497.7,739.1 503.9,740.7 510.2,742.4 516.6,744.2 523.0,746.1 529.5,748.1 536.0,750.1 542.5,752.1 549.0,754.2 555.4,756.3 561.8,758.5 568.2,760.6 574.5,762.8 580.7,764.9 586.8,767.0 592.7,769.2 598.5,771.2 604.2,773.3 609.6,775.3 614.9,777.3 620.0,779.2 624.9,781.0 629.6,782.8 634.0,784.5 638.1,786.1 642.0,787.6 645.6,789.0 649.0,790.3 652.0,791.5 654.8,792.6 657.2,793.6 659.3,794.5 661.1,795.2 662.6,795.8 663.8,796.3 664.6,796.6 665.1,796.8 665.3,796.9" stroke="#495961" stroke-width="2.5"></polyline><polygon fill="#9aa5ab" points="345.0,910.0 345.5,908.9 346.3,907.9 347.4,907.0 348.9,906.2 350.7,905.5 352.8,905.0 355.2,904.6 358.0,904.3 361.1,904.1 364.4,904.1 368.1,904.2 372.0,904.4 376.2,904.7 380.6,905.2 385.3,905.8 390.2,906.6 395.3,907.4 400.6,908.4 406.1,909.5 411.8,910.7 417.6,912.1 423.6,913.5 429.7,915.1 435.9,916.7 442.2,918.4 448.6,920.2 455.0,922.1 461.5,924.1 468.0,926.1 474.5,928.1 481.0,930.2 487.4,932.3 493.8,934.5 500.2,936.6 506.5,938.8 512.7,940.9 518.8,943.0 524.7,945.2 530.5,947.2 536.2,949.3 541.6,951.3 546.9,953.3 552.0,955.2 556.9,957.0 561.6,958.8 566.0,960.5 570.1,962.1 574.0,963.6 577.6,965.0 581.0,966.3 584.0,967.5 586.8,968.6 589.2,969.6 591.3,970.5 593.1,971.2 594.6,971.8 595.8,972.3 596.6,972.6 597.1,972.8 597.3,972.9 597.3,972.9 597.1,972.9 596.6,972.8 595.7,972.7 594.4,972.6 592.8,972.4 590.9,972.2 588.6,972.0 586.0,971.7 583.0,971.4 579.8,971.0 576.2,970.6 572.4,970.2 568.2,969.7 563.8,969.2 559.1,968.6 554.2,968.0 549.0,967.3 543.6,966.6 538.0,965.8 532.2,965.0 526.3,964.2 520.2,963.3 513.9,962.4 507.6,961.4 501.1,960.4 494.5,959.4 487.9,958.3 481.2,957.2 474.5,956.0 467.8,954.8 461.1,953.5 454.4,952.3 447.8,950.9 441.3,949.6 434.8,948.2 428.4,946.8 422.2,945.3 416.1,943.8 410.1,942.3 404.3,940.7 398.7,939.1 393.4,937.5 388.2,935.9 383.3,934.3 378.6,932.6 374.2,930.9 370.1,929.3 366.2,927.6 362.6,926.0 359.4,924.3 356.4,922.7 353.8,921.1 351.5,919.6 349.5,918.1 347.9,916.6 346.6,915.2 345.7,913.8 345.1,912.5 344.9,911.2 345.0,910.0" stroke="#495961" stroke-width="2.5"></polygon></svg></div>
+<p class="pin small" id="sc-l3" style="left:314px;top:467px;width:170px;margin:0;text-align:right;color:var(--ink);">z/c = 0.52</p>
+<div class="pin" id="sc-b3" style="left:494px;top:444px;width:6px;height:82px;background:#1a1a1a;"></div>
+<p class="pin small" id="sc-l2" style="left:281px;top:550px;width:170px;margin:0;text-align:right;color:var(--ink);">z/c = 0.71</p>
+<div class="pin" id="sc-b2" style="left:461px;top:527px;width:6px;height:82px;background:#0000e0;"></div>
+<p class="pin small" id="sc-l1" style="left:249px;top:634px;width:170px;margin:0;text-align:right;color:var(--ink);">z/c = 0.9</p>
+<div class="pin" id="sc-b1" style="left:429px;top:611px;width:6px;height:82px;background:#e00000;"></div>
+<p class="pin small" id="sc-l0" style="left:215px;top:722px;width:170px;margin:0;text-align:right;color:var(--ink);">z/c = 1.1</p>
+<div class="pin" id="sc-b0" style="left:395px;top:699px;width:6px;height:82px;background:#2e9e2e;"></div>
+<img alt="Colour scale of the streamwise velocity, from -0.5 to 1.5" class="pin" id="sc-cb" src="sc_cbar.png" style="left:128px;top:429px;width:170px;height:223px;object-fit:contain"/>
+<div class="pin" id="sc-legs" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none"><svg aria-label="Curve through the bubble cores, carried on to the wing surface" height="1080" viewbox="0 0 1920 1080" width="1920" xmlns="http://www.w3.org/2000/svg"><path d="M640.7,733.6 C664.6,701.2 701.8,665.3 712.5,636.5 C723.2,607.7 709.4,585.8 704.9,560.8 C700.5,535.7 692.1,511.0 685.7,486.1" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="10"></path><path d="M640.7,733.6 C664.6,701.2 701.8,665.3 712.5,636.5 C723.2,607.7 709.4,585.8 704.9,560.8 C700.5,535.7 692.1,511.0 685.7,486.1" fill="none" stroke="#1a1a1a" stroke-linecap="round" stroke-width="5"></path><path d="M640.7,733.6 L638.6,736.0 L636.6,738.5 L634.4,741.0 L632.3,743.5 L630.1,746.0 L627.9,748.5 L625.7,751.0 L623.4,753.5 L621.1,756.0 L618.8,758.5 L616.4,761.0 L614.0,763.6 L611.6,766.1 L609.2,768.6 L606.7,771.2 L604.2,773.8 L601.6,776.3 L599.1,778.9 L596.5,781.5 L593.8,784.0 L591.2,786.6 L588.5,789.2 L585.8,791.8 L583.0,794.4 L580.2,797.0 L577.4,799.7 L574.6,802.3 L571.7,804.9 L568.8,807.6 L565.9,810.2 L562.9,812.8 L559.9,815.5 L556.9,818.2 L553.8,820.8 L550.8,823.5 L547.6,826.2 L544.5,828.9 L541.3,831.6 L538.1,834.2 L534.9,837.0 L531.6,839.7 L528.3,842.4 L525.0,845.1 L521.6,847.8 L518.2,850.6 L514.8,853.3 L511.4,856.0 L507.9,858.8 L504.4,861.2" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="9"></path><path d="M640.7,733.6 L638.6,736.0 L636.6,738.5 L634.4,741.0 L632.3,743.5 L630.1,746.0 L627.9,748.5 L625.7,751.0 L623.4,753.5 L621.1,756.0 L618.8,758.5 L616.4,761.0 L614.0,763.6 L611.6,766.1 L609.2,768.6 L606.7,771.2 L604.2,773.8 L601.6,776.3 L599.1,778.9 L596.5,781.5 L593.8,784.0 L591.2,786.6 L588.5,789.2 L585.8,791.8 L583.0,794.4 L580.2,797.0 L577.4,799.7 L574.6,802.3 L571.7,804.9 L568.8,807.6 L565.9,810.2 L562.9,812.8 L559.9,815.5 L556.9,818.2 L553.8,820.8 L550.8,823.5 L547.6,826.2 L544.5,828.9 L541.3,831.6 L538.1,834.2 L534.9,837.0 L531.6,839.7 L528.3,842.4 L525.0,845.1 L521.6,847.8 L518.2,850.6 L514.8,853.3 L511.4,856.0 L507.9,858.8 L504.4,861.2" fill="none" stroke="#1a1a1a" stroke-dasharray="14 10" stroke-width="5"></path><circle cx="504.4" cy="861.2" fill="#1a1a1a" r="8" stroke="#ffffff" stroke-width="3"></circle><path d="M685.7,486.1 L684.2,484.4 L682.6,482.6 L681.1,480.9 L679.5,479.2 L677.9,477.4 L676.3,475.7 L674.6,474.0 L672.9,472.3 L671.1,470.6 L669.4,468.9 L667.6,467.2 L665.8,465.5 L663.9,463.9 L662.0,462.2 L660.1,460.5 L658.2,458.9 L656.2,457.2 L654.2,455.6 L652.1,453.3" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="9"></path><path d="M685.7,486.1 L684.2,484.4 L682.6,482.6 L681.1,480.9 L679.5,479.2 L677.9,477.4 L676.3,475.7 L674.6,474.0 L672.9,472.3 L671.1,470.6 L669.4,468.9 L667.6,467.2 L665.8,465.5 L663.9,463.9 L662.0,462.2 L660.1,460.5 L658.2,458.9 L656.2,457.2 L654.2,455.6 L652.1,453.3" fill="none" stroke="#1a1a1a" stroke-dasharray="14 10" stroke-width="5"></path><circle cx="652.1" cy="453.3" fill="#1a1a1a" r="8" stroke="#ffffff" stroke-width="3"></circle></svg></div>
+      </div></div></template>
+      <div class="obj-tabs" role="tablist" aria-label="Thesis objectives" id="obj-tabs"></div>
+      <div id="obj-panel" role="tabpanel" aria-live="polite"></div>
+    </div>
+
+    <style>
+      .other { margin-top:72px; }
+      .other h3 { font-size:clamp(24px,2.4vw,32px); }
+      .other ul { list-style:none; margin-top:18px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+      @media (max-width:820px){ .other ul { grid-template-columns:minmax(0,1fr); } }
+      .other li { border-top:1px solid var(--rule); padding-top:16px; }
+      .other .role { color:var(--muted); font-size:14px; }
+      .other h4 { font-size:22px; margin-top:4px; }
+      .other .result { margin-top:6px; color:var(--accent); font-weight:400; }
+      .other .meta { margin-top:8px; font-size:14px; color:var(--muted); display:flex; gap:6px 18px; flex-wrap:wrap; }
+    </style>
+    <div class="other">
+      <h3>Other work during the PhD</h3>
+      <ul>
+        <li><div class="role">PhD · first paper</div><h4>Periodic hill: how fidelity affects assimilation</h4>
+          <p class="result">Validation of the discrete adjoint code.</p>
+          <div class="meta"><span>Canonical separated flow</span><a href="https://doi.org/10.1007/s00162-024-00708-y">Theor. Comput. Fluid Dyn., 2024 ↗</a></div></li>
+        <li><div class="role">Co-author</div><h4>Rough-wall turbulent boundary layers</h4>
+          <p class="result">Roughness height inferred to within 1% of experiment.</p>
+          <div class="meta"><span>Inverse problem · RANS</span><a href="https://doi.org/10.1007/s10494-026-00777-5">Read the paper ↗</a></div></li>
+        <li><div class="role">PhD and postdoc</div><h4>Passive scalar dispersion around a wall-mounted cube</h4>
+          <p class="result">A single data plane improves the 3D mean flow around the cube.</p>
+          <div class="meta"><span>Scalar transport · wind engineering</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <style>
+    .projects { list-style:none; }
+    .projects li { padding:22px 0; border-bottom:1px solid var(--rule); }
+    .projects li:first-child { padding-top:0; }
+    .projects .role { color:var(--muted); font-size:13.5px; }
+    .projects h4 { font-size:22px; line-height:1.2; margin-top:4px; }
+    .projects .result { margin-top:8px; color:var(--accent); font-weight:400; }
+    .projects .why { margin-top:6px; color:#b9c1cc; max-width:68ch; }
+    .projects .meta { margin-top:10px; font-size:14px; color:var(--muted); }
+  </style>
+  <style>
+    .msc .eqs { margin-top:48px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+    @media (max-width:820px){ .msc .eqs { grid-template-columns:minmax(0,1fr); } }
+    .msc h3.sec { font-size:clamp(24px,2.4vw,32px); margin-top:64px; }
+    .msc .sec + p { color:#b9c1cc; margin-top:8px; max-width:70ch; }
+    .eq { background:var(--panel); border:1px solid var(--rule); border-radius:8px; padding:22px 24px; }
+    .eq .lbl { color:var(--muted); font-size:14px; }
+    .eq .tex { margin-top:12px; font-size:19px; overflow-x:auto; overflow-y:hidden; color:var(--ink); }
+    .eq p { margin-top:12px; color:#b9c1cc; font-size:15px; }
+    .msc .defs { margin-top:16px; color:var(--muted); font-size:15px; max-width:80ch; }
+    .msc .defs .tex-i { color:var(--ink); }
+    .msc .tbl { margin-top:22px; overflow-x:auto; }
+    .msc table { border-collapse:collapse; width:100%; min-width:560px; font-size:15px; font-variant-numeric:tabular-nums; }
+    .msc th, .msc td { padding:10px 12px; text-align:right; border-bottom:1px solid var(--rule); }
+    .msc th { color:var(--muted); font-weight:400; font-size:14px; }
+    .msc th.grp { text-align:center; color:var(--ink); font-family:'Newsreader',serif; font-size:18px; border-bottom:1px solid #3a4352; }
+    .msc td:first-child, .msc th:first-child { text-align:left; }
+    .msc td.l, .msc th.l { text-align:left; }
+    .msc th.grp:first-child { text-align:center; }
+    .msc td.dv { color:var(--accent); }
+    .msc .sep { border-left:1px solid #3a4352; }
+    .msc tbody td { border-bottom:0; }
+    .msc tbody tr:last-child td { border-bottom:1px solid var(--rule); }
+    .msc tbody tr.first td { border-top:1px solid var(--rule); }
+    .msc td.ap { color:var(--ink); font-family:'Newsreader',serif; font-size:17px; }
+    .msc .tnote { margin-top:10px; font-size:13.5px; color:var(--muted); }
+    .msc .flowgrid { margin-top:22px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    @media (max-width:820px){ .msc .flowgrid { grid-template-columns:minmax(0,1fr); } }
+    .msc .flowgrid .card { aspect-ratio:972/556; padding:8px; }
+    .msc .flowgrid img { width:100%; height:100%; object-fit:contain; }
+    .msc .flowgrid figcaption b { font-size:18px; }
+  </style>
+  <div class="panel msc" role="tabpanel" id="p-tud" aria-labelledby="tab-tud" hidden>
+    <div class="top">
+      <div class="deg">
+        <div class="yrs">2019 – 2021</div>
+        <h3>MSc Aerospace Engineering</h3>
+        <div class="inst">Delft University of Technology</div>
+        <p class="thesis">Thesis<span>Direct numerical simulation of supersonic flow over resolved and modeled roughness</span></p>
+      </div>
+      <div class="summary">
+        
+        <p class="big">Rough heat shields raise drag and heat transfer at supersonic speed. Direct numerical simulation can predict this, but resolving every roughness element makes it very expensive, so cheaper models are needed.</p>
+        <p>The thesis replaced the roughness with the drag and heat transfer it causes: source terms in the momentum and energy equations. 17 DNS with this modelled roughness were compared against DNS of fully resolved roughness at Mach 2 and 4.</p>
+      </div>
+    </div>
+
+    <h3 class="sec">The model: roughness as a forcing term</h3>
+    <p>An extension of the parametric forcing of Busse and Sandham (2012) from incompressible to supersonic flow.</p>
+    <div class="eqs">
+      <div class="eq"><div class="lbl">Momentum equation: roughness drag</div>
+        <div class="tex" data-tex="\Gamma_m = \alpha\, F_1(y, H_1)\, \rho\, u_1 |u_1|">Γm = α F1(y, H1) ρ u1 |u1|</div>
+        <p>A drag force, active only inside the roughness layer.</p></div>
+      <div class="eq"><div class="lbl">Energy equation: work done and roughness heat transfer</div>
+        <div class="tex" data-tex="\Sigma_h = \rho\, u_1^2 |u_i|\, F_1(y, H_1)\, \alpha + \rho\, u_1 C_p (T_w - T_r)\, F_1(y, H)\, \alpha">Σh = ρ u1² |ui| F1(y, H1) α + ρ u1 Cp (Tw − Tr) F1(y, H) α</div>
+        <p>The work done by the drag force, plus a heat-transfer term proportional to ρ u C<sub>p</sub> (T<sub>w</sub> − T<sub>r</sub>).</p></div>
+    </div>
+    <p class="defs"><span class="tex-i" data-tex="\alpha">α</span> roughness factor (density of roughness elements) · <span class="tex-i" data-tex="F(y,H) = 1 \text{ for } y \le \eta(H) = 2H, \text{ else } 0">F(y, H) = 1 for y ≤ η(H) = 2H, else 0</span> step shape function · <span class="tex-i" data-tex="H">H</span> roughness height parameter · <span class="tex-i" data-tex="T_r">Tr</span> computed from the local Mach number.</p>
+
+    <h3 class="sec">Result: accuracy against cost</h3>
+    <p>Each cheaper approach against full-channel DNS of resolved cube roughness.</p>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr><th>Approach</th><th><i>M</i><sub>b</sub></th><th><i>k</i><sup>+</sup></th><th>Δ<i>U</i><sup>+</sup> error</th><th>Heat transfer error</th><th>Cost reduction</th></tr>
+        </thead>
+        <tbody id="msc-rows"></tbody>
+      </table>
+    </div>
+    <p class="tnote">From Table 5.1 of the thesis. Cost reduction is an order of magnitude relative to full-channel DNS. * RANS velocity shift from the untransformed profile.</p>
+
+    <h3 class="sec">Flow fields: what the model replaces</h3>
+    <p>DNS of fully resolved 2D bar roughness against a smooth wall, minimal-span channel, <i>k</i><sup>+</sup> ≈ 40, <i>Re</i><sub>τ</sub> ≈ 500, <i>M</i><sub>b</sub> = 2.</p>
+    <div class="flowgrid">
+      <figure><div class="card"><img src="msc_f416_0.png" alt="Mean streamwise velocity over a smooth wall, x–y plane" loading="lazy"></div><figcaption><b>Smooth wall: velocity</b></figcaption></figure>
+      <figure><div class="card"><img src="msc_f416_1.png" alt="Mean streamwise velocity over 2D bar roughness, x–y plane, with recirculation between the bars" loading="lazy"></div><figcaption><b>Bar roughness: velocity</b></figcaption></figure>
+      <figure><div class="card"><img src="msc_f416_2.png" alt="Mean temperature over a smooth wall, x–y plane" loading="lazy"></div><figcaption><b>Smooth wall: temperature</b></figcaption></figure>
+      <figure><div class="card"><img src="msc_f416_3.png" alt="Mean temperature over 2D bar roughness, x–y plane" loading="lazy"></div><figcaption><b>Bar roughness: temperature</b></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pubs { max-width:1240px; margin:0 auto; padding:24px 5vw 120px; }
+  .pubs > h2 { font-size:clamp(32px,4vw,52px); line-height:1.05; }
+  .pubs h3 { font-size:clamp(22px,2.2vw,28px); margin-top:48px; }
+  .pubs ol { list-style:none; margin-top:14px; border-top:1px solid var(--rule); }
+  .pubs li { display:grid; grid-template-columns:72px minmax(0,1fr); gap:20px; padding:20px 0; border-bottom:1px solid var(--rule); }
+  .pubs .y { font-family:'Newsreader',Georgia,serif; color:var(--muted); font-size:19px; }
+  .pubs .t { font-family:'Newsreader',Georgia,serif; font-size:20px; line-height:1.3; }
+  .pubs .a { color:var(--muted); font-size:15px; margin-top:4px; }
+  .pubs .a b { color:var(--ink); font-weight:400; }
+  .pubs .v { font-size:15px; margin-top:4px; color:#b9c1cc; }
+  .pubs .v a { color:var(--ink); }
+  .pubs .todo { color:var(--muted); font-style:italic; }
+</style>
+<style>
+  .pubs { max-width:1240px; margin:0 auto; padding:24px 5vw 120px; }
+</style>
+<section class="pubs" id="publications">
+  <h2>Publications</h2>
+
+  <h3>Journal articles</h3>
+  <ol>
+    <li><div class="y">2026</div><div><div class="t">To stall-cell or not to stall-cell: Variational data assimilation of 3D mean flow past a stalled airfoil</div><div class="a"><b>U. Cadambi Padmanaban</b>, C. Thompson, B. Ganapathisubramani, S. Symon</div><div class="v">International Journal of Heat and Fluid Flow 121, 110627, September 2026 · <a href="https://doi.org/10.1016/j.ijheatfluidflow.2026.110627">doi:10.1016/j.ijheatfluidflow.2026.110627 ↗</a></div></div></li>
+    <li><div class="y">2026</div><div><div class="t">Assimilating rough features: A data-driven framework to infer rough wall properties from sparse experimental data</div><div class="a">M. Formichetti, <b>U. Cadambi Padmanaban</b>, P. He, S. Symon, B. Ganapathisubramani</div><div class="v">Flow, Turbulence and Combustion 117, 15, July 2026 · <a href="https://doi.org/10.1007/s10494-026-00777-5">doi:10.1007/s10494-026-00777-5 ↗</a></div></div></li>
+    <li><div class="y">2026</div><div><div class="t">Three-dimensional variational data assimilation of separated flows using time-averaged experimental data</div><div class="a"><b>U. Cadambi Padmanaban</b>, B. Ganapathisubramani, S. Symon</div><div class="v">Physical Review Fluids 11, 014904, January 2026 · <a href="https://doi.org/10.1103/q7sd-q3dn">doi:10.1103/q7sd-q3dn ↗</a></div></div></li>
+    <li><div class="y">2024</div><div><div class="t">The effect of variations in experimental and computational fidelity on data assimilation approaches</div><div class="a">C. Thompson, <b>U. Cadambi Padmanaban</b>, B. Ganapathisubramani, S. Symon</div><div class="v">Theoretical and Computational Fluid Dynamics 38, 431–450, June 2024 · <a href="https://doi.org/10.1007/s00162-024-00708-y">doi:10.1007/s00162-024-00708-y ↗</a></div></div></li>
+  </ol>
+
+  <h3>Under review</h3>
+  <ol>
+    <li><div class="y">2026</div><div><div class="t">Efficient three-dimensional variational data assimilation of multi-plane PIV data</div><div class="a"><b>U. Cadambi Padmanaban</b>, S. Midya, P. He, B. Ganapathisubramani, S. Symon</div><div class="v">Submitted, under review · <a href="https://arxiv.org/abs/2608.07469">arXiv:2608.07469 ↗</a></div></div></li>
+  </ol>
+
+  <h3>Conference papers (peer-reviewed)</h3>
+  <ol>
+    <li><div class="y">2024</div><div><div class="t">Towards passive scalar reconstruction using data assimilation</div><div class="a"><b>U. Cadambi Padmanaban</b>, B. Ganapathisubramani, C. Vanderwel, S. Symon</div><div class="v">14th UK Conference on Wind Engineering, September 2024 · <a href="https://doi.org/10.5258/WES/P0045">doi:10.5258/WES/P0045 ↗</a></div></div></li>
+  </ol>
+
+  <h3>Conference abstracts</h3>
+  <ol>
+    <li><div class="y">2026</div><div><div class="t">Pore decisions: Efficient and interpretable mean flow data assimilation of porous plates</div><div class="a"><b>U. Cadambi Padmanaban</b>, B. Ganapathisubramani, S. Symon</div><div class="v">Euromech Colloquium 668, Coherent Structures in Multiphysics Flows: Modelling, Control, and Interpretation, Berlin, Germany, July 2026</div></div></li>
+    <li><div class="y">2025</div><div><div class="t">Assimilating rough features</div><div class="a">M. Formichetti, <b>U. Cadambi Padmanaban</b>, S. Symon, B. Ganapathisubramani</div><div class="v">15th ERCOFTAC Symposium on Engineering Turbulence Modelling and Measurements, Dubrovnik, Croatia, September 2025</div></div></li>
+    <li><div class="y">2025</div><div><div class="t">Assimilating roughness effects from sparse experimental data</div><div class="a"><b>U. Cadambi Padmanaban</b>, S. Midya, B. Ganapathisubramani, S. Symon</div><div class="v">15th ERCOFTAC Symposium on Engineering Turbulence Modelling and Measurements, Dubrovnik, Croatia, September 2025</div></div></li>
+    <li><div class="y">2025</div><div><div class="t">Variational data assimilation of assimilated RANS models using sparse and noisy high-fidelity data</div><div class="a">M. Formichetti, <b>U. Cadambi Padmanaban</b>, S. Symon, B. Ganapathisubramani</div><div class="v">2nd European Fluid Dynamics Conference, Dublin, Ireland, August 2025</div></div></li>
+    <li><div class="y">2025</div><div><div class="t">Variational data assimilation of a 3D wake using limited experimental data</div><div class="a"><b>U. Cadambi Padmanaban</b>, S. Midya, B. Ganapathisubramani, S. Symon</div><div class="v">2nd European Fluid Dynamics Conference, Dublin, Ireland, August 2025</div></div></li>
+    <li><div class="y">2025</div><div><div class="t">Data assimilation of planar particle image velocimetry data with divergence errors using a variational method</div><div class="a"><b>U. Cadambi Padmanaban</b>, S. Symon, B. Ganapathisubramani</div><div class="v">2nd ERCOFTAC Workshop on Machine Learning for Fluid Dynamics, London, UK, April 2025</div></div></li>
+    <li><div class="y">2024</div><div><div class="t">Variational data assimilation of 3D wake flows using limited experimental observations</div><div class="a"><b>U. Cadambi Padmanaban</b>, S. Midya, B. Ganapathisubramani, S. Symon</div><div class="v">77th Annual Meeting of the APS Division of Fluid Dynamics, Salt Lake City, UT, November 2024</div></div></li>
+    <li><div class="y">2024</div><div><div class="t">Data assimilation of 3D turbulent separated flows</div><div class="a"><b>U. Cadambi Padmanaban</b>, B. Ganapathisubramani, S. Symon</div><div class="v">1st European Fluid Dynamics Conference, Aachen, Germany, September 2024</div></div></li>
+    <li><div class="y">2024</div><div><div class="t">Data-driven approach to modelling momentum deficit in a turbulent boundary layer over a rough surface</div><div class="a">M. Formichetti, <b>U. Cadambi Padmanaban</b>, S. Symon, B. Ganapathisubramani</div><div class="v">UK Fluids Conference 2024, Swansea, UK, September 2024</div></div></li>
+    <li><div class="y">2024</div><div><div class="t">Towards passive scalar reconstruction using data assimilation</div><div class="a"><b>U. Cadambi Padmanaban</b>, B. Ganapathisubramani, C. Vanderwel, S. Symon</div><div class="v">14th UK Conference on Wind Engineering, Southampton, UK, September 2024</div></div></li>
+    <li><div class="y">2024</div><div><div class="t">Data-driven approach to modelling momentum deficit in a turbulent boundary layer over a rough surface</div><div class="a">M. Formichetti, <b>U. Cadambi Padmanaban</b>, S. Symon, B. Ganapathisubramani</div><div class="v">1st ERCOFTAC Workshop on Machine Learning for Fluid Dynamics, Sorbonne University, France, March 2024</div></div></li>
+    <li><div class="y">2023</div><div><div class="t">Passive makes perfect: reconstructing mean velocity and passive scalar fields from limited observations</div><div class="a">S. Symon, <b>U. Cadambi Padmanaban</b>, J. Rawden, C. Vanderwel</div><div class="v">76th Annual Meeting of the APS Division of Fluid Dynamics, Washington D.C., USA, November 2023</div></div></li>
+  </ol>
+
+  <h3>Seminars</h3>
+  <ol>
+    <li><div class="y">2026</div><div><div class="t">Attached to separation: efficient variational data assimilation for turbulent flows</div><div class="v">AeroAstro seminar, Department of Aeronautics and Astronautics, University of Southampton, 25 November 2026</div></div></li>
+  </ol>
+
+  <h3>Research workshops</h3>
+  <ol>
+    <li><div class="y">2026</div><div><div class="t">ERCOFTAC Montestigliano Spring School: Modeling Transitional and Turbulent Flows Using Input–Output and Resolvent Analyses</div><div class="v">Organisers: Taraneh Sayyadi, Ardeshir Hanifi and Peter J. Schmid · <a href="https://www.ercoftac.org/events/ercoftac-montestigliano-spring-school-2026/">Event page ↗</a></div></div></li>
+    <li><div class="y">2023</div><div><div class="t">Hands on Machine Learning for Fluid Dynamics 2023</div><div class="v">VKI Lecture Series, von Karman Institute for Fluid Dynamics. Organiser: Miguel Alfonso Mendez · <a href="https://ls.vki.ac.be/store/lsdetails/143/hands-on-machine-learning-for-fluid-dynamics-2023">Course page ↗</a></div></div></li>
+  </ol>
+</section>
+
+<style>
+  .contact { max-width:1240px; margin:0 auto; padding:24px 5vw 120px; }
+  .contact > h2 { font-size:clamp(32px,4vw,52px); line-height:1.05; }
+  .contact .lead { color:#b9c1cc; margin-top:12px; max-width:60ch; }
+  .contact .mail { display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; margin-top:28px; }
+  .contact .mail a { font-family:'Newsreader',Georgia,serif; font-size:clamp(24px,2.6vw,34px); text-decoration:none; border-bottom:1px solid #3a4352; }
+  .contact .mail a:hover { border-color:var(--ink); }
+  .contact button { background:transparent; border:1px solid var(--rule); border-radius:6px; color:var(--ink); font:400 14px 'Inter Tight',system-ui,sans-serif; padding:10px 16px; min-height:44px; cursor:pointer; }
+  .contact button:hover { border-color:#3a4352; background:var(--panel); }
+  .contact .links { list-style:none; display:flex; flex-wrap:wrap; gap:12px; margin-top:32px; }
+  .contact .links a { display:block; border:1px solid var(--rule); border-radius:6px; padding:14px 22px; text-decoration:none; font-family:'Newsreader',Georgia,serif; font-size:20px; }
+  .contact .links a span { display:block; font:300 13px 'Inter Tight',system-ui,sans-serif; color:var(--muted); margin-top:4px; }
+  .contact .links a:hover { border-color:#3a4352; background:var(--panel); }
+  .contact form { margin-top:40px; max-width:720px; display:grid; gap:16px; }
+  .contact .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:600px){ .contact .two { grid-template-columns:minmax(0,1fr); } }
+  .contact label { display:block; color:var(--muted); font-size:14px; margin-bottom:6px; }
+  .contact input, .contact textarea { width:100%; background:var(--panel); border:1px solid var(--rule); border-radius:6px; color:var(--ink); font:300 16px/1.5 'Inter Tight',system-ui,sans-serif; padding:12px 14px; }
+  .contact textarea { min-height:160px; resize:vertical; }
+  .contact input:focus, .contact textarea:focus { outline:2px solid var(--accent); outline-offset:1px; border-color:transparent; }
+  .contact .hp { position:absolute; left:-9999px; }
+  .contact .send { justify-self:start; background:var(--ink); color:var(--bg); border-color:var(--ink); font-weight:500; padding:12px 22px; }
+  .contact .send:hover { background:#fff; }
+  .contact .send:disabled { opacity:.6; cursor:default; }
+  .contact .status { font-size:14.5px; color:var(--muted); min-height:1.5em; }
+  footer { max-width:1240px; margin:0 auto; padding:24px 5vw 40px; border-top:1px solid var(--rule); color:var(--muted); font-size:13.5px; }
+</style>
+<section class="contact" id="contact">
+  <h2>Contact</h2>
+  <p class="lead">For roles, collaborations or questions about my work, email me.</p>
+  <div class="mail"><a href="mailto:uttamcadambi@gmail.com">uttamcadambi@gmail.com</a><button type="button" id="copy-mail">Copy email</button></div>
+  <ul class="links">
+    <li><a href="https://www.linkedin.com/in/uttamcadambipadmanaban/">LinkedIn<span>Profile and experience</span></a></li>
+    <li><a href="https://github.com/uttamcadambi07">GitHub<span>uttamcadambi07</span></a></li>
+    <li><a href="https://orcid.org/0000-0003-2011-2838">ORCID<span>0000-0003-2011-2838</span></a></li>
+    <li><a href="https://scholar.google.com/citations?user=ssfk8BIAAAAJ">Google Scholar<span>Publications and citations</span></a></li>
+    <li><a href="https://www.researchgate.net/profile/Uttam-Cadambi-Padmanaban-2">ResearchGate<span>Papers and datasets</span></a></li>
+  </ul>
+  <h3 style="font-size:clamp(22px,2.2vw,28px);margin-top:56px">Send a message</h3>
+  <form id="contact-form" action="https://formspree.io/f/mdezlwzj" method="POST">
+    <div class="two">
+      <div><label for="cf-name">Name</label><input id="cf-name" name="name" autocomplete="name" required></div>
+      <div><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
+    </div>
+    <div><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" required></textarea></div>
+    <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit" class="send">Send message</button>
+    <p class="status" id="cf-status" role="status"></p>
+  </form>
+</section>
+<footer>© 2026 Uttam Cadambi Padmanaban</footer>
+
+<style>
+  .exp, .sw, .edu, .pubs, .contact { padding-top:clamp(56px,7vw,96px); }
+</style>
+
+<script src="live.js"></script>
+<script>
+{
+  // Contact form: sends to Formspree. Replace YOUR_FORM_ID in the form's action with the ID from formspree.io.
+  const f = document.getElementById('contact-form'), st = document.getElementById('cf-status');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (f.action.includes('YOUR_FORM_ID')) { st.textContent = 'The form is not connected yet. Please email uttamcadambi@gmail.com.'; return; }
+    const btn = f.querySelector('.send'); btn.disabled = true; st.textContent = 'Sending…';
+    try {
+      const r = await fetch(f.action, { method:'POST', body:new FormData(f), headers:{ Accept:'application/json' } });
+      if (r.ok) { f.reset(); st.textContent = 'Thanks, your message has been sent.'; }
+      else st.textContent = 'Something went wrong. Please email uttamcadambi@gmail.com.';
+    } catch (e) { st.textContent = 'Could not send. Please email uttamcadambi@gmail.com.'; }
+    btn.disabled = false;
+  });
+}
+</script>
+<script>
+{
+  const b = document.getElementById('copy-mail');
+  b?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('uttamcadambi@gmail.com'); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Select the address to copy'; }
+    setTimeout(() => { b.textContent = 'Copy email'; }, 2000);
+  });
+}
+</script>
+<script>
+{
+  // Software: tool -> where used -> what I added (items may hold sub-points, which may expand)
+  const SW = [
+    { tool:'DAFoam', note:'Differentiable physics', uses:[
+      { when:'2022 – 2026', where:'PhD, University of Southampton', for:'Variational data assimilation with the discrete adjoint.', link:['DAFoam website','https://dafoam.github.io'], adds:[
+        { t:'Custom objective functions', d:'Added through child classes in C++.' },
+        { t:'Adjoint localisation', d:'Correction only in the body and wake: 12.5% of the mesh, 42% less peak memory.', sub:[
+          { t:'PETSc', d:'DAFoam solves the adjoint with PETSc.', more:'Localising the correction shrank the PETSc vectors that hold the control variables (33% to 4% of peak memory) and the Krylov basis (17% to 3%).' },
+          { t:'Cython', d:'Interfaces the C++ code with Python.' },
+          { t:'Base class functions', d:'Added new functions to the base class.' } ] },
+        { t:'Porous plate assimilation', d:'A completely new boundary condition, linked as design variables through the differentiable solver framework (CoDiPack).' } ] },
+      { when:'2026 – present', where:'Research Fellow, University of Southampton', for:'Resolvent analysis and scalar transport assimilation.', adds:[
+        { t:'Resolvent analysis in DAFoam', d:'Operator assembled where the mean flow lives. In progress.' } ] } ] },
+    { tool:'OpenFOAM', note:'Finite volume CFD', uses:[
+      { when:'Oct 2026 – present', where:'VaprTech', for:'CFD of a data hall.' },
+      { when:'2022 – 2026', where:'PhD, University of Southampton', for:'Running RANS and LES.' },
+      { when:'2019 – 2021', where:'MSc, Delft University of Technology', for:'Compressible flow simulations.' } ] },
+    { tool:'STREAmS', note:'Compressible DNS on HPC', uses:[
+      { when:'2019 – 2021', where:'MSc, Delft University of Technology', for:'Direct numerical simulation of supersonic flow over resolved and modelled roughness, on HPC systems.', link:['STREAmS on GitHub','https://github.com/matteobernardini/STREAmS'] } ] },
+    { tool:'Python', note:'Scripting and processing', uses:[
+      { when:'2026 – present', where:'Research Fellow, University of Southampton', for:'Planar PIV processing with PIVtools.' },
+      { when:'2022 – 2026', where:'PhD, University of Southampton', for:'Processing scripts, PIV processing and DAFoam.' },
+      { when:'Oct 2020 – Mar 2021', where:'Dassault Systèmes', for:'Transient boundary seeding pipeline, to be integrated into PowerFLOW.' } ] },
+    { tool:'C++', note:'Solver development', uses:[
+      { when:'2022 – 2026', where:'PhD, University of Southampton', for:'Extending DAFoam.', adds:[
+        { t:'Custom objective functions', d:'Child classes.' },
+        { t:'Base class functions', d:'For adjoint localisation.' },
+        { t:'New boundary condition', d:'For porous plate assimilation.' } ] } ] },
+    { tool:'FELiCS', note:'Resolvent analysis', uses:[
+      { when:'2026 – present', where:'Research Fellow, University of Southampton', for:'Resolvent analysis: leading mode of an airfoil, St = 0.70.' } ] },
+    { tool:'PowerFLOW', note:'Lattice Boltzmann', uses:[
+      { when:'Oct 2020 – Mar 2021', where:'Dassault Systèmes', for:'Transient boundary seeding for vehicle aerodynamics.' } ] },
+    { tool:'Meshing', note:'Mesh generation', uses:[
+      { when:'', where:'snappyHexMesh', for:'' },
+      { when:'', where:'ANSYS', for:'' },
+      { when:'', where:'Gmsh', for:'' },
+      { when:'', where:'cfMesh', for:'' },
+      { when:'', where:'Pointwise', for:'' } ] },
+    { tool:'HPC', note:'High-performance computing', uses:[
+      { when:'', where:'Slurm', for:'' },
+      { when:'', where:'MPI', for:'' },
+      { when:'', where:'Parallel computing', for:'' } ] }
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tl = document.getElementById('sw-tools'), ul = document.getElementById('sw-uses');
+  tl.innerHTML = SW.map((t, i) => `<button type="button" role="tab" aria-selected="false" tabindex="-1" data-i="${i}">${esc(t.tool)}<span class="n">${esc(t.note)}</span></button>`).join('');
+  let uid = 0;
+  const item = a => {
+    const sub = a.sub ? `<ul class="sub">${a.sub.map(item).join('')}</ul>` : '';
+    if (a.more) { const id = 'sw-m' + (uid++); return `<li><button type="button" class="more-btn" aria-expanded="false" aria-controls="${id}"><b>${esc(a.t)} <span class="plus" aria-hidden="true">+</span></b></button><span>${esc(a.d)}</span><p class="more" id="${id}" hidden>${esc(a.more)}</p>${sub}</li>`; }
+    return `<li><b>${esc(a.t)}</b><span>${esc(a.d)}</span>${sub}</li>`;
+  };
+  const showTool = i => {
+    tl.querySelectorAll('button').forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
+    ul.innerHTML = SW[i].uses.map((u, k) => {
+      const head = `<div><div class="when">${esc(u.when)}</div><div class="where">${esc(u.where)}</div></div><div class="for">${esc(u.for)}${u.link ? ` <a href="${esc(u.link[1])}" onclick="event.stopPropagation()">${esc(u.link[0])} ↗</a>` : ''}</div>`;
+      if (!u.adds) return `<li><div class="row-btn static">${head}<span></span></div></li>`;
+      return `<li><button type="button" class="row-btn" aria-expanded="false" aria-controls="sw-d${k}">${head}<span class="chev" aria-hidden="true">+</span></button>
+      <div class="det" id="sw-d${k}" hidden><div class="sp"></div><ul>${u.adds.map(item).join('')}</ul></div></li>`;
+    }).join('');
+  };
+  tl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTool(+b.dataset.i); });
+  tl.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const bs = [...tl.querySelectorAll('button')], i = bs.findIndex(b => b.getAttribute('aria-selected') === 'true');
+    const n = (i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length; showTool(n); bs[n].focus();
+  });
+  ul.addEventListener('click', e => {
+    const b = e.target.closest('.row-btn, .more-btn'); if (!b || b.classList.contains('static')) return;
+    const d = document.getElementById(b.getAttribute('aria-controls')); const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open); d.hidden = !open;
+  });
+  showTool(0);
+}
+</script>
+<script>
+{
+  // logo tabs (Education and Experience)
+  document.querySelectorAll('#logos, #job-logos').forEach(logos => {
+    const show = id => {
+      logos.querySelectorAll('button').forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.dataset.id).hidden = !on; });
+    };
+    logos.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) show(b.dataset.id); });
+    logos.addEventListener('keydown', ev => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      const bs = [...logos.querySelectorAll('button')], i = bs.findIndex(b => b.getAttribute('aria-selected') === 'true');
+      const n = bs[(i + (ev.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; show(n.dataset.id); n.focus();
+    });
+  });
+
+  // MSc cost table (Table 5.1 of the thesis)
+  const MSC = [
+    ['Modelled roughness','2','39.85','3.60%','27.77%',2,'first'],
+    ['','2','82.62','0.23%','15.63%',2],
+    ['','4','41.48','9.10%','29.3%',2],
+    ['','4','85.76','4.98%','26.67%',2],
+    ['Minimal-span channel','2','37.26','–','–',2,'first'],
+    ['','2','88.86','–','–',2],
+    ['RANS','2','39.44','74.87%*','63.78%',5,'first'],
+    ['','2','83.04','43.21%*','47.87%',5]
+  ];
+  document.getElementById('msc-rows').innerHTML = MSC.map(r => `<tr class="${r[6]||''}"><td class="ap">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="dv">~10<sup>${r[5]}</sup>×</td></tr>`).join('');
+  const typeset = () => { if (!window.katex) return; document.querySelectorAll('[data-tex]').forEach(el => { try { katex.render(el.dataset.tex, el, { throwOnError:false, displayMode: el.classList.contains('tex') }); } catch (e) {} }); };
+  if (window.katex) typeset(); else document.getElementById('katex-js')?.addEventListener('load', typeset);
+
+  // thesis objectives
+  const OBJ = [
+    { short:'Apply 3D constraints to planar PIV', q:'What if the data are not truly 2D?', case:'Airfoil in deep stall · 1 plane, 2 components',
+      fig:['obj1_3dvar.png','3DVar schematic, top view: twenty layers of cells across the span, with the PIV data on one of them'],
+      result:'If the planar PIV data has a third component of velocity, you need 3D variational data assimilation (3DVar).', link:['Physical Review Fluids, 2026','https://doi.org/10.1103/q7sd-q3dn'] },
+    { short:'Reconstruct a 3D flow from sparse planes', q:'How few planes, and where?', case:'Wing with stall cells · N planes, 2 components',
+      pair:true, fig:null,
+      result:'The two most widely spaced planes reconstruct the flow better than adjacent pairs: the method interpolates between measurements.',
+      link:['International Journal of Heat and Fluid Flow, 2026','https://doi.org/10.1016/j.ijheatfluidflow.2026.110627'] },
+    { short:'Make the 3D adjoint memory-efficient', q:'How can we make the gradient computation efficient?', case:'Bluff-body wake · N planes, 3 components',
+      quad:true, fig:null,
+      result:'Correcting only the body and wake (12.5% of the mesh) matches the full-domain result with 42% less peak memory.',
+      link:['Preprint on arXiv, under review','https://arxiv.org/abs/2608.07469'] },
+    { short:'Use an interpretable control variable', q:'Can the optimised variables have a physical meaning?', case:'Porous plate · 1 plane, 2 components',
+      fig:null,
+      result:'Drag recovered to within 3.5% of experiment from sparse planar PIV.', link:null,
+      duo:[{ img:'obj4_ub_schematic.png', alt:'A plate in a free stream: the streamlines bend around it and some fluid bleeds through at the velocity U_b',
+             title:'Control variable: bleed-through velocity', cap:'The plate is not solid: fluid passes through it at a velocity <i>U</i><sub>b</sub>.' },
+           { img:'obj4_bleed_anim.webp', alt:'Animation: arrows on the front and back faces of the plate changing length as the bleed-through velocity is optimised against PIV data points downstream',
+             title:'Optimising <i>U</i><sub>b</sub>', cap:'<i>U</i><sub>b</sub> on the front and back faces is optimised until the wake matches the PIV data (grey points).' },
+           { img:'obj4_porous.png', alt:'Assimilated mean streamwise velocity and streamlines behind porous plates of two porosities',
+             title:'Result: assimilated wakes', cap:'Mean streamwise velocity and streamlines behind plates of porosity 0.15 and 0.20.' },
+           { img:'obj4_bleed_profiles.png', alt:'Profiles of the optimised bleed-through velocity on the front and back faces of the plate, for porosities 0.15 and 0.20',
+             title:'Result: optimised <i>U</i><sub>b</sub> profiles', cap:'Bleed-through velocity on the front (<i>S</i><sub>f</sub>) and back (<i>S</i><sub>b</sub>) faces, for porosities 0.15 and 0.20.' }] }
+  ];
+  const LOC = [
+    { name:'(a) Global', note:'Correction allowed everywhere: 100% of the cells.', img:'loc_a_global.jpg', alt:'Wireframe of the full computational mesh around the bluff body, with no localisation' },
+    { name:'(b) Upstream', note:'Upstream of and around the body: 12.6% of the cells.', img:'loc_b_upstream.jpg', alt:'Wireframe with the localised region covering the upstream part of the domain' },
+    { name:'(c) Body-wake', note:'The body and its wake: 12.5% of the cells. Matches the global result with 42% less peak memory.', img:'loc_c_bodywake.jpg', alt:'Wireframe with the localised region confined to the body and its wake', sel:true },
+    { name:'(d) Downstream', note:'The downstream part of the domain: 13.1% of the cells.', img:'loc_d_downstream.jpg', alt:'Wireframe with the localised region covering the downstream part of the domain' }
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tabs = document.getElementById('obj-tabs'), pan = document.getElementById('obj-panel');
+  tabs.innerHTML = OBJ.map((o, i) => `<button type="button" role="tab" aria-selected="false" data-i="${i}"><span class="n">${i + 1}</span><span class="q">${esc(o.short)}</span></button>`).join('');
+  const showObj = i => {
+    const o = OBJ[i];
+    tabs.querySelectorAll('button').forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
+    pan.innerHTML = `<div class="obj"><div><div class="case">${esc(o.case)}</div><h4>${esc(o.short)}</h4><p class="ask">${esc(o.q)}</p>
+      ${o.fig ? `<div class="fig"><img src="${esc(o.fig[0])}" alt="${esc(o.fig[1])}"></div>` : ''}</div>
+      <div><div class="kr">Key result</div>${o.result ? `<p class="result">${esc(o.result)}</p>` : `<p class="result todo">Key result to be added by Uttam</p>`}
+      ${o.link ? `<a class="link" href="${esc(o.link[1])}">${esc(o.link[0])} ↗</a>` : ''}</div>
+      ${o.quad ? `<p class="quad-note">The correction is only allowed in the red region<i style="background:#d8431c"></i>; the rest of the mesh<i style="background:#5fc9c0"></i> is left unchanged. Each localised region holds about 13% of the cells.</p>
+      <div class="quad">${LOC.map(c => `<figure class="${c.sel ? 'sel' : ''}"><div class="card"><img src="${c.img}" alt="${esc(c.alt)}" loading="lazy"></div><figcaption><b>${esc(c.name)}</b><span>${esc(c.note)}</span></figcaption></figure>`).join('')}
+        <figure class="pie"><div class="card"><img src="obj3_memory_pie.png" alt="Pie charts of peak memory as a share of the global case. Global: control variables 33%, Krylov basis 17%, remainder 50%. Body-wake: control variables 4%, Krylov basis 3%, remainder 50%, with 29% and 13% removed by localisation." loading="lazy"></div>
+          <figcaption><b>Where the memory goes</b><span>Peak memory as a share of the global case. Localising to the body and wake cuts the control variables from 33% to 4% and the Krylov basis from 17% to 3%: 42% less in total. The remaining 50% is not affected by localisation.</span></figcaption></figure></div>` : ''}
+      ${o.duo ? `<div class="duo">${o.duo.map(d => `<figure><div class="card"><img src="${d.img}" alt="${esc(d.alt)}" loading="lazy"></div><figcaption><b>${d.title}</b><span>${d.cap}</span></figcaption></figure>`).join('')}</div>` : ''}
+      ${o.pair ? `<div class="pair">
+        <figure><div class="card" id="arch-slot"></div><figcaption><b>Experiment: four planes</b><span>PIV on four spanwise planes. The line through the bubble cores bends into an arch across the span.</span></figcaption></figure>
+        <figure><div class="card"><img src="obj2_d2_streamlines.png" alt="Assimilated mean flow with data on z/c = 1.1 and 0.9: volumetric streamlines over the wing and surface streamlines"></div><figcaption><b>Assimilated: data on two planes</b><span>3D streamlines with data on z/c = 1.1 and 0.9 only.</span></figcaption></figure>
+      </div>` : ''}</div>`;
+    if (o.pair) {
+      const slot = document.getElementById('arch-slot');
+      slot.appendChild(document.getElementById('arch-tpl').content.cloneNode(true));
+      const box = slot.querySelector('.arch-box'), inner = box.querySelector('.arch-inner');
+      const fit = () => { const k = Math.min(box.clientWidth / 1010, box.clientHeight / 740), dx = (box.clientWidth - 1010 * k) / 2, dy = (box.clientHeight - 740 * k) / 2; inner.style.transform = `translate(${dx}px,${dy}px) scale(${k}) translate(-120px,-240px)`; };
+      fit(); new ResizeObserver(fit).observe(box);
+    }
+  };
+  tabs.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) showObj(+b.dataset.i); });
+  showObj(0);
+
+  window.startLiveHero();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
