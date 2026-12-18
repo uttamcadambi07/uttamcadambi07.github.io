@@ -46,7 +46,31 @@
     .card.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
     .card.scroll-x img{min-width:640px!important;max-width:none!important}
     .msc .tbl::before{content:'Swipe the table for heat-transfer error and cost \2192';display:block;position:sticky;left:0;font-size:13px;color:var(--muted);padding:0 0 8px}
+    /* hero on phones: show the cylinder and its wake, name below */
+    .hero{height:100svh!important;min-height:600px!important;max-height:900px!important}
+    .hero canvas{width:260vw!important;top:64px!important;left:-41vw!important;transform:none!important}
+    .hero::after{background:linear-gradient(to top, rgba(5,7,11,1) 0%, rgba(5,7,11,.9) 24%, rgba(5,7,11,0) 46%),linear-gradient(to bottom, rgba(5,7,11,.85) 0, rgba(5,7,11,0) 120px)!important}
+    nav{padding:16px 5vw!important;align-items:flex-start!important}
+    nav .me{display:none!important}
+    nav ul{justify-content:flex-start!important;gap:4px 16px!important}
+    .who{bottom:7svh!important}
+    .pubs summary{font-size:22px!important}
+    .pubs details.pg summary{flex-wrap:wrap;row-gap:4px}
+    .pubs details.pg summary .n{order:3;flex-basis:100%}
+    .pubs details.pg summary::after{order:2;margin-left:auto}
   }
+  /* Publications: two fold-out groups */
+  .pubs details.pg{border-top:1px solid var(--rule);margin-top:32px}
+  .pubs details.pg + details.pg{margin-top:0}
+  .pubs details.pg:last-of-type{border-bottom:1px solid var(--rule)}
+  .pubs details.pg summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:16px;padding:24px 0;font-family:'Newsreader',Georgia,serif;font-size:28px;line-height:1.2}
+  .pubs details.pg summary::-webkit-details-marker{display:none}
+  .pubs details.pg summary .n{font-family:'Inter Tight',system-ui,sans-serif;font-size:15px;color:var(--muted);flex:1}
+  .pubs details.pg summary::after{content:'+';font-family:'Inter Tight',system-ui,sans-serif;font-size:26px;color:var(--muted);line-height:1}
+  .pubs details.pg[open] summary::after{content:'\2212'}
+  .pubs details.pg summary:hover::after{color:var(--ink)}
+  .pubs details.pg > h3:first-of-type{margin-top:4px}
+  .pubs details.pg > ol:last-child{margin-bottom:32px}
 </style>
 </head>
 <body>
@@ -574,7 +598,9 @@
 <section class="pubs" id="publications">
   <h2>Publications</h2>
 
-  <h3>Journal articles</h3>
+  <details class="pg">
+  <summary>Journal articles <span class="n">4 published, 1 under review</span></summary>
+  <h3>Published</h3>
   <ol>
     <li><div class="y">2026</div><div><div class="t">To stall-cell or not to stall-cell: Variational data assimilation of 3D mean flow past a stalled airfoil</div><div class="a"><b>U. Cadambi Padmanaban</b>, C. Thompson, B. Ganapathisubramani, S. Symon</div><div class="v">International Journal of Heat and Fluid Flow 121, 110627, September 2026 · <a href="https://doi.org/10.1016/j.ijheatfluidflow.2026.110627">doi:10.1016/j.ijheatfluidflow.2026.110627 ↗</a></div></div></li>
     <li><div class="y">2026</div><div><div class="t">Assimilating rough features: A data-driven framework to infer rough wall properties from sparse experimental data</div><div class="a">M. Formichetti, <b>U. Cadambi Padmanaban</b>, P. He, S. Symon, B. Ganapathisubramani</div><div class="v">Flow, Turbulence and Combustion 117, 15, July 2026 · <a href="https://doi.org/10.1007/s10494-026-00777-5">doi:10.1007/s10494-026-00777-5 ↗</a></div></div></li>
@@ -587,6 +613,10 @@
     <li><div class="y">2026</div><div><div class="t">Efficient three-dimensional variational data assimilation of multi-plane PIV data</div><div class="a"><b>U. Cadambi Padmanaban</b>, S. Midya, P. He, B. Ganapathisubramani, S. Symon</div><div class="v">Submitted, under review · <a href="https://arxiv.org/abs/2608.07469">arXiv:2608.07469 ↗</a></div></div></li>
   </ol>
 
+  </details>
+
+  <details class="pg">
+  <summary>Conferences and talks <span class="n">13 papers and abstracts, 1 seminar, 2 workshops</span></summary>
   <h3>Conference papers (peer-reviewed)</h3>
   <ol>
     <li><div class="y">2024</div><div><div class="t">Towards passive scalar reconstruction using data assimilation</div><div class="a"><b>U. Cadambi Padmanaban</b>, B. Ganapathisubramani, C. Vanderwel, S. Symon</div><div class="v">14th UK Conference on Wind Engineering, September 2024 · <a href="https://doi.org/10.5258/WES/P0045">doi:10.5258/WES/P0045 ↗</a></div></div></li>
@@ -618,6 +648,7 @@
     <li><div class="y">2026</div><div><div class="t">ERCOFTAC Montestigliano Spring School: Modeling Transitional and Turbulent Flows Using Input–Output and Resolvent Analyses</div><div class="v">Organisers: Taraneh Sayyadi, Ardeshir Hanifi and Peter J. Schmid · <a href="https://www.ercoftac.org/events/ercoftac-montestigliano-spring-school-2026/">Event page ↗</a></div></div></li>
     <li><div class="y">2023</div><div><div class="t">Hands on Machine Learning for Fluid Dynamics 2023</div><div class="v">VKI Lecture Series, von Karman Institute for Fluid Dynamics. Organiser: Miguel Alfonso Mendez · <a href="https://ls.vki.ac.be/store/lsdetails/143/hands-on-machine-learning-for-fluid-dynamics-2023">Course page ↗</a></div></div></li>
   </ol>
+  </details>
 </section>
 
 <style>
