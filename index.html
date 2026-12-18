@@ -30,6 +30,24 @@
     document.head.appendChild(s);
   }
 </script>
+<style>
+  /* Phone layout (screens up to 600px wide) */
+  @media (max-width:600px){
+    .logos{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px!important}
+    .logos button{width:auto!important;min-width:0!important;height:64px!important;padding:10px 12px!important;justify-content:center;align-items:center}
+    .logos button img{max-width:100%!important;max-height:34px!important;width:auto!important;height:auto!important;object-fit:contain}
+    .summary p{text-align:left!important}
+    .tools{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}
+    .tools button{width:auto!important;min-width:0!important}
+    .contact .links{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+    .contact .links li,.contact .links a{min-width:0}
+    .pubs li{grid-template-columns:1fr!important;gap:2px!important}
+    nav ul a,nav li a{display:inline-block;padding:8px 2px}
+    .card.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .card.scroll-x img{min-width:640px!important;max-width:none!important}
+    .msc .tbl::before{content:'Swipe the table for heat-transfer error and cost \2192';display:block;position:sticky;left:0;font-size:13px;color:var(--muted);padding:0 0 8px}
+  }
+</style>
 </head>
 <body>
 
@@ -103,7 +121,7 @@
       <figure><div class="card"><img src="city_model_planes.jpg" alt="3D model of the Southampton city printed for the water channel, with seven green PIV planes standing across it and the tall-building plane marked" loading="lazy"></div><figcaption><b>City model and the seven PIV planes</b><span>RANS (k-ω SST) of the printed city in a water channel, 3 million cells, against PIV on seven planes.</span></figcaption></figure>
       <figure><div class="card"><img src="city_piv_cfd.jpg" alt="Mean streamwise velocity on the tall-building plane: PIV above, fine-mesh RANS below, with the buildings in grey" loading="lazy"></div><figcaption><b>Tall-building plane: PIV and CFD</b><span>Mean streamwise velocity, PIV (top) against the fine mesh (bottom).</span></figcaption></figure>
     </div>
-    <figure class="wide"><div class="card"><img src="airfoil_modes.png" alt="Leading mode around an airfoil: streamwise u′ on the left, vertical v′ on the right, alternating red and blue structures starting at the trailing edge and running down the wake" loading="lazy" style="width:100%;height:auto;max-height:none"></div><figcaption><b>Resolvent analysis: leading mode (FELiCS), St = 0.70</b><span>u′ (left) and v′ (right) about the airfoil's mean flow.</span></figcaption></figure>
+    <figure class="wide"><div class="card scroll-x"><img src="airfoil_modes.png" alt="Leading mode around an airfoil: streamwise u′ on the left, vertical v′ on the right, alternating red and blue structures starting at the trailing edge and running down the wake" loading="lazy" style="width:100%;height:auto;max-height:none"></div><figcaption><b>Resolvent analysis: leading mode (FELiCS), St = 0.70</b><span>u′ (left) and v′ (right) about the airfoil's mean flow.</span></figcaption></figure>
   </div>
 
   <div class="panel" role="tabpanel" id="p-vapr" aria-labelledby="tab-vapr" hidden>
