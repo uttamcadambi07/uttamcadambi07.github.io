@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070b'/%3E%3Ctext x='32' y='48' text-anchor='middle' font-family='Georgia,serif' font-size='46' fill='%23e8b77a'%3EU%3C/text%3E%3C/svg%3E">
 <title>Uttam Cadambi Padmanaban</title>
 <meta name="claude:search" content="Preview of a dark personal website for a fluid dynamics researcher: a live in-browser flow simulation fills the hero behind the name, followed by Experience, Software and Education sections; in Education, clicking a university logo reveals the degree. The PhD panel explains the thesis with real figures and looping animations of experiment data, a RANS model and an optimisation loop, then tabs for four research objectives with key results and paper links, and an Experience section where clicking an employer logo shows the role, dates, a short description and skill tags, a Software section where picking a tool lists where it was used and expands to what was added, a list of publications and conference talks, and a contact section with email, a message form and profile links. Like an academic portfolio or personal homepage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,9 +20,16 @@
   :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<!-- Visitor counts: once the site is on GitHub Pages, sign up at goatcounter.com, then replace YOURCODE below and remove the comment markers.
-<script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
--->
+<!-- Visitor counts (GoatCounter, dashboard at https://uttamcadambi.goatcounter.com). Loads only on the live site, so previews are not counted.
+     The tracking script at the end of the page adds section, tab and link events. -->
+<script>
+  if (location.hostname === 'uttamcadambi07.github.io') {
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = 'https://uttamcadambi.goatcounter.com/count';
+    document.head.appendChild(s);
+  }
+</script>
 </head>
 <body>
 
@@ -653,7 +661,7 @@
 <script src="live.js"></script>
 <script>
 {
-  // Contact form: sends to Formspree. Replace YOUR_FORM_ID in the form's action with the ID from formspree.io.
+  // Contact form: sends to Formspree (form mdezlwzj).
   const f = document.getElementById('contact-form'), st = document.getElementById('cf-status');
   f.addEventListener('submit', async ev => {
     ev.preventDefault();
@@ -661,7 +669,7 @@
     const btn = f.querySelector('.send'); btn.disabled = true; st.textContent = 'Sending…';
     try {
       const r = await fetch(f.action, { method:'POST', body:new FormData(f), headers:{ Accept:'application/json' } });
-      if (r.ok) { f.reset(); st.textContent = 'Thanks, your message has been sent.'; }
+      if (r.ok) { f.reset(); st.textContent = 'Thanks, your message has been sent.'; window.gcEvent?.('form/sent', 'Contact form sent'); }
       else st.textContent = 'Something went wrong. Please email uttamcadambi@gmail.com.';
     } catch (e) { st.textContent = 'Could not send. Please email uttamcadambi@gmail.com.'; }
     btn.disabled = false;
@@ -846,6 +854,40 @@
   showObj(0);
 
   window.startLiveHero();
+}
+</script>
+<script>
+{
+  // Visitor analytics (GoatCounter). count.js counts page views, referrers, countries, browsers and screen sizes.
+  // This adds events: sections scrolled to, tabs opened, links followed, email clicks and form sends.
+  // Each event is counted at most once per visit. Nothing is sent until the GoatCounter snippet in the head is switched on.
+  const sent = new Set();
+  const gc = (path, title) => {
+    if (sent.has(path)) return true;
+    if (!(window.goatcounter && goatcounter.count)) return false;
+    goatcounter.count({ path, title: title || path, event: true });
+    sent.add(path); return true;
+  };
+  window.gcEvent = gc;
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && gc('section/' + e.target.id, 'Section: ' + e.target.id)) io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -50% 0px' });
+  document.querySelectorAll('section[id]').forEach(s => io.observe(s));
+  document.addEventListener('click', ev => {
+    const tab = ev.target.closest('[role=tab]');
+    if (tab) {
+      const name = (tab.querySelector('img')?.alt || tab.innerText.split('\n').map(s => s.trim()).filter(Boolean).join(' – ')).replace(/\s+/g, ' ').replace(/^(\d)(?=[A-Za-z])/, 'Objective $1 – ').slice(0, 70);
+      const sec = tab.closest('section[id]')?.id || 'page';
+      gc('tab/' + sec + '/' + slug(name), sec[0].toUpperCase() + sec.slice(1) + ' tab: ' + name); return;
+    }
+    const a = ev.target.closest('a[href]');
+    if (!a) return;
+    if (a.protocol === 'mailto:') gc('click/email', 'Clicked email address');
+    else if (a.hostname && a.hostname !== location.hostname) gc('out/' + a.hostname + a.pathname, 'Link: ' + a.textContent.replace('↗', '').trim().slice(0, 60));
+    else if (a.hash) gc('menu/' + (a.hash.slice(1) || 'top'), 'Menu: ' + (a.hash.slice(1) || 'top'));
+  }, true);
+  document.getElementById('copy-mail')?.addEventListener('click', () => gc('click/copy-email', 'Copied email address'));
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
